@@ -368,6 +368,7 @@
     .st-Sams { background: #dfeaf7; color: #154575; }
     .st-Lowes { background: #e3e6fa; color: #26347a; }
     .st-HomeDepot { background: #fce4d6; color: #9c380c; }
+    .st-Target { background: #fde2e2; color: #a61b1b; }
     .st-Other { background: #eceae2; color: #45524d; }
 
     [data-theme="dark"] .st-Amazon { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
@@ -375,6 +376,7 @@
     [data-theme="dark"] .st-Sams { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
     [data-theme="dark"] .st-Lowes { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; }
     [data-theme="dark"] .st-HomeDepot { background: rgba(249, 115, 22, 0.22); color: #fdba74; }
+    [data-theme="dark"] .st-Target { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
     [data-theme="dark"] .st-Other { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
 
     .cat-tag {
@@ -719,7 +721,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
           </div>
           <span>Receipt Tracker</span>
-          <span class="ver-pill">v4.2</span>
+          <span class="ver-pill">v4.4</span>
         </div>
         <div class="hero-right">
           <span id="monthDisplay">November 2026</span>
@@ -1050,7 +1052,7 @@
     if (/chlorine|chlorinating|pool|float|lounger|citronella|sprinkler|patio|grill cover|deck box|sunshade|water blaster/.test(k)) return 'Pool & Patio';
     if (/gift card|topgolf|ornament|snowman|wreath|garland|halloween|christmas|roll wrap|lego|pokemon|disney|toy|game|puzzle|stamp|bouquet/.test(k)) return 'Gifts & Seasonal';
     if (/chicken|wing|beef|turkey|shrimp|salmon|crab|lobster|cod|fillet|scallop|pork|ham|brisket|bacon|sausage|steak|tilapia|meatball|jerky|cheese|milk|cream|egg|potato|fries|tomato|mushroom|spinach|broccoli|orange|grape|banana|blueberr|pomegranate|bread|tortilla|buns|pasta|ravioli|tortellini|soup|salsa|queso|hummus|guacamole|olive oil|olive|pickle|ketchup|hot sauce|sauce|seasoning|tequila lime|rub|marinade|coffee|espresso|goldespresso|k cup|tea|bigelow|popcorn|chips|cracker|goldfish|pretzel|candy|chocolate|pizza|egg roll|sushi|salad|maple syrup|butter|unslt butter|yogurt|granola|protein|almond|pistachio|peanut butter|anthm|lav gran|branch s can|pastry|crisp bar|baking soda/.test(k)) return 'Groceries & Meat';
-    if (/soda|coca cola|zevia|gatorade|lemonade|sunnyd|water|wine|hard lemonade|drink/.test(k)) return 'Dining & Beverages';
+    if (/soda|coca cola|coke|pepsi|dr pepper|sprite|zevia|gatorade|lemonade|sunnyd|water|wine|hard lemonade|drink/.test(k)) return 'Dining & Beverages';
     if (/charmin|bounty|paper towel|toilet paper|tissue|trash bag|clean up bag|chinet|paper plate|paper bowl|cutlery|t spoon|spoon|swiffer|easyoff|cleartouch|cascshnboost|oxipods|dawn|tide|detergent|airwick|freshener|storage container|hefty|hanger|mop|bissell|vacuum|rug|towel|shower|quilt|blanket|salt pepper|grinder|chefsapron|apron|sideboard|buffet|furniture/.test(k)) return 'Household & Paper';
     if (/fire tv|alexa|ninja crispi|usb|hdmi|cable|charger|monitor|light bar|extension cord|outlet|thermometer|bluetooth|microwave|gaming chair|turbotax|battery|camera|router|sd card/.test(k)) return 'Electronics & Tech';
     if (/glue gun|glue stick|paint set|cricut|filament|sublimation|vinyl|craft|ribbon/.test(k)) return 'Crafting & Maker';
@@ -1061,6 +1063,13 @@
     return 'Other';
   }
 
+  function getItemCat(it, store) {
+    const k = normKey(it.desc);
+    if (overrides[k]) return overrides[k];
+    if (it.category && it.category !== 'Other') return it.category;
+    return catItem(it.desc, store);
+  }
+
   function detectStore(fn, txt) {
     const f = fn.toLowerCase(), t = txt.toLowerCase();
     if (f.includes('sams') || t.includes("sam's club") || t.includes('samsclub.com')) return 'Sams';
@@ -1068,6 +1077,7 @@
     if (f.includes('amazon') || t.includes('amazon.com') || /order #\s*[a-z0-9]{3}-\d{7}-\d{7}/.test(t)) return 'Amazon';
     if (f.includes('lowes') || f.includes("lowe's") || t.includes("lowe's")) return 'Lowes';
     if (f.includes('home depot') || f.includes('homedepot') || t.includes('home depot')) return 'HomeDepot';
+    if (f.includes('target') || t.includes('target.com') || t.includes('target |') || t.includes('target circle')) return 'Target';
     return 'Other';
   }
 
@@ -1096,7 +1106,7 @@
     return lines;
   }
 
-  /* ==================== STORE PARSERS (v4.2) ==================== */
+  /* ==================== STORE PARSERS (v4.4) ==================== */
 
   function parseSams(fn, txt) {
     const date = parseDate(fn, txt);
@@ -1551,30 +1561,171 @@
     return { id: fn, filename: fn, store: 'Lowes', date, orderId, location, payment, subtotal, savings, tax, total, items, rawText: txt.slice(0, 8000) };
   }
 
+  function parseTarget(fn, txt) {
+    const date = parseDate(fn, txt);
+    const lines = repairLines(txt);
+
+    // Order / Receipt # ("REC#2-6326-2911-0074-5665-9" or "Order #..." or filename)
+    const orderId = (txt.match(/REC#\s*([A-Z0-9-]+)/i) || txt.match(/Order #\s*([A-Z0-9-]+)/i) || fn.match(/In-store\s+([0-9-]+)/i) || [])[1] || fn.replace(/\.pdf$/i, '');
+
+    // Store location: line right after "Target | Digital receipt" (e.g., "Stafford Kirkwood Rd - 281-302-4023")
+    let location = /Online/i.test(fn) || /Target\.com Order/i.test(txt) ? 'Target.com' : 'Target';
+    const hdrIdx = lines.findIndex(l => /^Target\s*\|/i.test(l));
+    if (hdrIdx >= 0 && lines[hdrIdx + 1] && !/^\d{2}\/\d{2}\/\d{4}/.test(lines[hdrIdx + 1])) {
+      location = 'Target - ' + lines[hdrIdx + 1].replace(/\s*-\s*\d{3}-\d{3}-\d{4}.*$/, '').trim();
+    }
+
+    // Payment methods: "*3925 GIFT CARD PAYMENT | $5.00", "*1059 VISA CHARGE | $59.29", "Visa ending in 1059"
+    const payParts = [];
+    let hasGC = false;
+    for (const l of lines) {
+      if (/GIFT CARD/i.test(l) && /\$[\d,]+\.\d{2}/.test(l)) { hasGC = true; continue; }
+      const cm = l.match(/^\*?(\d{4})\s+(?:VISA|MASTERCARD|AMEX|DISCOVER|RED ?CARD|CIRCLE ?CARD|DEBIT|CREDIT)/i);
+      if (cm) payParts.push(`Card ending in ${cm[1]}`);
+    }
+    if (!payParts.length) {
+      const l4 = (txt.match(/(?:Visa|Mastercard|Amex|Discover|RedCard|Circle Card|ending in)\s*(?:ending\s*(?:in\s*)?)?(\d{4})\b/i) || [])[1];
+      if (l4) payParts.push(`Card ending in ${l4}`);
+    }
+    if (hasGC) payParts.push('Gift Card');
+    const payment = payParts.length ? [...new Set(payParts)].join(' + ') : 'Target Card';
+
+    // Department header mapping for Target digital receipts
+    const deptMap = {
+      APPAREL: 'Clothing & Apparel',
+      CLOTHING: 'Clothing & Apparel',
+      GROCERY: 'Groceries & Meat',
+      FOOD: 'Groceries & Meat',
+      BEVERAGES: 'Dining & Beverages',
+      HOUSEHOLD: 'Household & Paper',
+      ESSENTIALS: 'Household & Paper',
+      HOME: 'Household & Paper',
+      ELECTRONICS: 'Electronics & Tech',
+      TOYS: 'Gifts & Seasonal',
+      SEASONAL: 'Gifts & Seasonal',
+      HEALTH: 'Health & Personal Care',
+      BEAUTY: 'Health & Personal Care',
+      PERSONAL: 'Health & Personal Care',
+      PETS: 'Pets (Phil & Chuck)',
+      PATIO: 'Pool & Patio',
+      OUTDOOR: 'Pool & Patio',
+      CRAFT: 'Crafting & Maker',
+      HARDWARE: 'Home Improvement'
+    };
+
+    const items = [];
+    let curDept = '';
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      if (/^SUBTOTAL\b/i.test(l)) break;
+
+      // Department header line (all caps single/two words like "APPAREL", "GROCERY", "TOYS", "SERVICES")
+      const up = l.toUpperCase();
+      if (/^[A-Z][A-Z &/-]{2,24}$/.test(l) && !/\|/.test(l) && !/\d/.test(l)) {
+        const key = Object.keys(deptMap).find(k => up.includes(k));
+        curDept = key ? deptMap[key] : '';
+        continue;
+      }
+
+      // Target item row: "047127798 | MLB AI510 | T | $7.50" or "094080196 | Wilde Brand | NF | $17.98"
+      const im = l.match(/^(\d{6,12})\s*\|\s*(.+?)\s*\|\s*[A-Z]{1,3}\s*\|\s*-?\$([\d,]+\.\d{2})$/i);
+      if (im) {
+        const sku = im[1].trim();
+        const desc = im[2].trim();
+        const price = parseFloat(im[3].replace(/,/g, ''));
+        let cat = catItem(desc, 'Target');
+        if (cat === 'Other' && curDept) cat = curDept;
+        items.push({ desc, sku, qtyLabel: 'Qty 1', unitPrice: price, total: price, discount: 0, category: cat });
+        continue;
+      }
+
+      // "Regular Price $24.99" right below a discounted item
+      const regM = l.match(/^Regular Price\s*:?\s*\$?([\d,]+\.\d{2})$/i);
+      if (regM && items.length) {
+        const reg = parseFloat(regM[1].replace(/,/g, ''));
+        const prev = items[items.length - 1];
+        if (reg > prev.total) {
+          prev.unitPrice = reg;
+          prev.discount = +(reg - prev.total).toFixed(2);
+        }
+        continue;
+      }
+
+      // Quantity breakdown line right below an item: "2 @ $8.99 ea" or "3 @ $8.99 ea"
+      const qtyM = l.match(/^(\d+)\s*@\s*\$([\d,]+\.\d{2})\s*ea/i);
+      if (qtyM && items.length) {
+        const prev = items[items.length - 1];
+        prev.qtyLabel = `Qty ${qtyM[1]} @ $${qtyM[2]}`;
+        continue;
+      }
+
+      // Target Circle / promo discount line right below an item: "Target Circle -$2.00" or "Sale -$3.50"
+      const discM = l.match(/^(?:Target Circle|Circle|Promo|Discount|Coupon|Save).*?-\$([\d,]+\.\d{2})$/i);
+      if (discM && items.length) {
+        const d = parseFloat(discM[1].replace(/,/g, ''));
+        const prev = items[items.length - 1];
+        prev.discount = +((prev.discount || 0) + d).toFixed(2);
+        continue;
+      }
+    }
+
+    // Totals: "SUBTOTAL | $61.22", "T = TX TAX 8.25000 on $37.26 | $3.07", "TOTAL | $64.29"
+    let subtotal = 0, tax = 0, total = 0;
+    const subM = txt.match(/\bSUBTOTAL\s*[:|]?\s*\$?([\d,]+\.\d{2})/i);
+    if (subM) subtotal = parseFloat(subM[1].replace(/,/g, ''));
+
+    // Match tax amount after the pipe on "TX TAX 8.25000 on $37.26 | $3.07" (NOT the 8.25% rate!)
+    const taxPipeM = txt.match(/TAX[^\n|]*\|\s*\$([\d,]+\.\d{2})/i);
+    const taxStdM = txt.match(/(?:Sales Tax|Estimated Tax|\bTax)\s*[:|]\s*\$([\d,]+\.\d{2})/i);
+    if (taxPipeM) tax = parseFloat(taxPipeM[1].replace(/,/g, ''));
+    else if (taxStdM) tax = parseFloat(taxStdM[1].replace(/,/g, ''));
+
+    const totM = txt.match(/(?:^|\n)\s*TOTAL\s*[:|]?\s*\$([\d,]+\.\d{2})/im);
+    if (totM) total = parseFloat(totM[1].replace(/,/g, ''));
+
+    if (!total && subtotal > 0) total = +(subtotal + tax).toFixed(2);
+    if (!total) total = +(items.reduce((s, i) => s + i.total, 0) + tax).toFixed(2);
+    if (!subtotal) subtotal = +(total - tax).toFixed(2);
+
+    const savings = +items.reduce((s, i) => s + (i.discount || 0), 0).toFixed(2);
+
+    if (!items.length && total > 0) {
+      const cleanName = fn.replace(/\.pdf$/i, '').replace(/^20\d{2}-\d{2}-\d{2}[-\s]*/i, '').trim();
+      items.push({ desc: cleanName || 'Target Purchase', sku: '', qtyLabel: 'Qty 1', unitPrice: +(total - tax).toFixed(2), total: +(total - tax).toFixed(2), discount: 0, category: 'Other' });
+    }
+    return { id: fn, filename: fn, store: 'Target', date, orderId, location, payment, subtotal, savings, tax, total, items, rawText: txt.slice(0, 8000) };
+  }
+
   function parseGeneric(fn, txt, store) {
     const date = parseDate(fn, txt);
     const lines = repairLines(txt);
-    let total = parseFloat(((txt.match(/(?:TOTAL BILLED|Grand Total|Order Total|Amount Charged|Amount Paid|(?:^|\n)\s*TOTAL)\s*:?\s*\$?([\d,]+\.\d{2})/im) || [])[1] || '0').replace(/,/g, ''));
+    let total = parseFloat(((txt.match(/(?:TOTAL BILLED|Grand Total|Order Total|Amount Charged|Amount Paid|(?:^|\n)\s*TOTAL)\s*[:|]?\s*\$?([\d,]+\.\d{2})/im) || [])[1] || '0').replace(/,/g, ''));
     if (!total) {
-      const idx = lines.findIndex(l => /^(?:TOTAL BILLED|Grand Total|TOTAL|Amount Charged|Order Total|Amount Paid):?$/i.test(l));
+      const idx = lines.findIndex(l => /^(?:TOTAL BILLED|Grand Total|TOTAL|Amount Charged|Order Total|Amount Paid)[:|]?$/i.test(l));
       if (idx >= 0 && lines[idx + 1]) {
         const pm = lines[idx + 1].match(/^\$?([\d,]+\.\d{2})$/);
         if (pm) total = parseFloat(pm[1].replace(/,/g, ''));
       }
     }
-    const tax = parseFloat(((txt.match(/(?:Sales Tax|Estimated Tax|\bTAX)\s*:?\s*\$?([\d,]+\.\d{2})/i) || [])[1] || '0').replace(/,/g, ''));
-    const subM = txt.match(/\bSubtotal\s*:?\s*\$?([\d,]+\.\d{2})/i);
-    const subtotal = subM ? parseFloat(subM[1].replace(/,/g, '')) : +(total - tax).toFixed(2);
+    const taxPipe = txt.match(/TAX[^\n|]*\|\s*\$([\d,]+\.\d{2})/i);
+    const taxStd = txt.match(/(?:Sales Tax|Estimated Tax|\bTAX)\s*[:|]?\s*\$([\d,]+\.\d{2})/i);
+    const tax = parseFloat(((taxPipe || taxStd || [])[1] || '0').replace(/,/g, ''));
+    const subM = txt.match(/\bSubtotal\s*[:|]?\s*\$?([\d,]+\.\d{2})/i);
+    let subtotal = subM ? parseFloat(subM[1].replace(/,/g, '')) : (total > 0 ? +(total - tax).toFixed(2) : 0);
     const l4 = (txt.match(/(?:Visa|Mastercard|Amex|Discover|Card|ending in|\*{4})\s*(\d{4})/i) || [])[1];
     const payment = l4 ? `Card ending in ${l4}` : 'Card';
     const items = [];
     for (const line of lines) {
-      if (/subtotal|tax|total|change|approved|visa|mastercard|amex|discover|payment|balance|savings|original price|item net|delivery/i.test(line)) continue;
+      if (/subtotal|tax|total|change|approved|visa|mastercard|amex|discover|payment|balance|savings|original price|regular price|item net|delivery/i.test(line)) continue;
       const m = line.match(/^(.{4,70}?)\s+\$?([\d,]+\.\d{2})$/);
       if (m) {
         const p = parseFloat(m[2].replace(/,/g, ''));
         if (p > 0 && p <= (total || p)) items.push({ desc: m[1].trim(), sku: '', qtyLabel: 'Qty 1', unitPrice: p, total: p, discount: 0, category: catItem(m[1], store) });
       }
+    }
+    if (!total && items.length) {
+      subtotal = +items.reduce((s, i) => s + i.total, 0).toFixed(2);
+      total = +(subtotal + tax).toFixed(2);
     }
     if (!items.length && total > 0) {
       const cleanName = fn.replace(/\.pdf$/i, '').replace(/^20\d{2}-\d{2}-\d{2}[-\s]*/i, '').trim();
@@ -1590,6 +1741,7 @@
     if (st === 'Amazon') return parseAmazon(fn, txt);
     if (st === 'HomeDepot') return parseHomeDepot(fn, txt);
     if (st === 'Lowes') return parseLowes(fn, txt);
+    if (st === 'Target') return parseTarget(fn, txt);
     return parseGeneric(fn, txt, st);
   }
 
@@ -1810,7 +1962,7 @@
   function buildPills() {
     const counts = { ALL: receipts.length };
     for (const r of receipts) counts[r.store || 'Other'] = (counts[r.store || 'Other'] || 0) + 1;
-    const base = ['Amazon', 'Costco', 'Sams', 'HomeDepot', 'Lowes'];
+    const base = ['Amazon', 'Costco', 'Sams', 'Target', 'HomeDepot', 'Lowes'];
     const extra = [...new Set(receipts.map(r => r.store).filter(s => s && !base.includes(s)))].sort();
     const all = ['ALL', ...base, ...extra];
     document.getElementById('storePills').innerHTML = all.map(s => {
@@ -1883,13 +2035,13 @@
       if (curStore !== 'ALL' && r.store !== curStore) continue;
       if (yr !== 'ALL' && !(r.date || '').startsWith(yr)) continue;
       for (const it of (r.items || [])) {
-        const c = catItem(it.desc, r.store);
+        const c = getItemCat(it, r.store);
         if (cat !== 'ALL' && c !== cat) continue;
         if (q && !`${it.desc} ${it.sku || ''} ${r.store} ${storeLabel(r.store)} ${r.payment || ''} ${r.orderId || ''} ${r.location || ''} ${c}`.toLowerCase().includes(q)) continue;
         recIds.add(r.id);
         filteredSpend += (Number(it.total) || 0);
         filteredSav += (Number(it.discount) || 0);
-        items.push({ rid: r.id, store: r.store, date: r.date, pay: r.payment || 'Card', desc: it.desc, sku: it.sku || '', total: it.total, unit: it.unitPrice || it.total, disc: it.discount || 0, cat: c });
+        items.push({ rid: r.id, store: r.store, date: r.date, pay: r.payment || 'Card', desc: it.desc, sku: it.sku || '', qtyLabel: it.qtyLabel || 'Qty 1', total: it.total, unit: it.unitPrice || it.total, disc: it.discount || 0, cat: c });
       }
     }
 
@@ -1932,7 +2084,7 @@
             <span class="cat-tag">${escHtml(it.cat)}</span>
           </div>
           <h3 class="card-item-title">${escHtml(it.desc)}</h3>
-          <div class="card-sku">${it.sku ? `SKU ${escHtml(it.sku)}` : 'No SKU listed'}</div>
+          <div class="card-sku">${it.sku ? `SKU ${escHtml(it.sku)}` : 'No SKU listed'}${it.qtyLabel && it.qtyLabel !== 'Qty 1' ? ` &middot; ${escHtml(it.qtyLabel)}` : ''}</div>
         </div>
         <div class="card-footer">
           <div class="price-line">
@@ -1958,7 +2110,7 @@
     const list = receipts.filter(r => {
       if (curStore !== 'ALL' && r.store !== curStore) return false;
       if (yr !== 'ALL' && !(r.date || '').startsWith(yr)) return false;
-      if (cat !== 'ALL' && !(r.items || []).some(i => catItem(i.desc, r.store) === cat)) return false;
+      if (cat !== 'ALL' && !(r.items || []).some(i => getItemCat(i, r.store) === cat)) return false;
       if (q && !`${r.store} ${storeLabel(r.store)} ${r.date} ${r.orderId} ${r.payment} ${r.location} ${notes[r.id] || ''} ${(r.items || []).map(i => `${i.desc} ${i.sku || ''}`).join(' ')}`.toLowerCase().includes(q)) return false;
       itemTotal += (r.items || []).length;
       recSpend += (Number(r.total) || 0);
@@ -2041,7 +2193,7 @@
       const ym = (r.date || '2026-01').slice(0, 7);
       months[ym] = (months[ym] || 0) + (r.total || 0);
       for (const it of (r.items || [])) {
-        const c = catItem(it.desc, r.store);
+        const c = getItemCat(it, r.store);
         cats[c] = (cats[c] || 0) + (it.total || 0);
       }
     }
@@ -2090,7 +2242,7 @@
     document.getElementById('mSub').textContent = `${r.location} · Order #${r.orderId} · ${r.payment}`;
     document.getElementById('mNoteInput').value = notes[id] || '';
     document.getElementById('mItems').innerHTML = (r.items || []).map(it => {
-      const cur = catItem(it.desc, r.store);
+      const cur = getItemCat(it, r.store);
       const opts = CATEGORIES.map(c => `<option value="${c}" ${c === cur ? 'selected' : ''}>${c}</option>`).join('');
       const orig = it.discount > 0 ? +(it.total + it.discount).toFixed(2) : 0;
       return `<tr>
@@ -2206,7 +2358,7 @@
   async function reparseCached() {
     const withText = receipts.filter(r => r.rawText);
     if (!withText.length) {
-      return showToast('Clear All Cache once & re-import in v4.2 to cache raw text.');
+      return showToast('Clear All Cache once & re-import in v4.4 to cache raw text.');
     }
     const updated = receipts.map(r => r.rawText ? parseReceipt(r.filename || r.id, r.rawText) : r);
     await dbPutMany(updated);
@@ -2245,7 +2397,7 @@
     receipts = await dbGetAll();
     refreshAll();
     initFirebase();
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=4.2').then(reg => reg.update()).catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=4.4').then(reg => reg.update()).catch(() => {});
   })();
   </script>
 </body>
