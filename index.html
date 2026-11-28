@@ -17,21 +17,54 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
+      color-scheme: light;
       --hero-bg: #0d2b24;
+      --hero-bg-2: #123a30;
       --hero-text: #f7f6f0;
       --hero-muted: #b4c7c1;
       --page-bg: #f6f5ef;
       --card-bg: #ffffff;
+      --card-subtle: #faf9f5;
       --card-border: #e3e1d7;
-      --text: #13231f;
-      --text-muted: #62706b;
+      --card-border-hover: #b5b2a4;
+      --text: #111f1b;
+      --text-muted: #5b6964;
+      --pill-bg: #ffffff;
       --pill-border: #d9d7cd;
-      --accent: #134e3e;
-      --accent-soft: #e3eee8;
+      --accent: #135c47;
+      --accent-soft: #e3f1eb;
       --warn: #b45309;
+      --warn-soft: #fef3c7;
       --danger: #b91c1c;
-      --shadow: 0 2px 8px rgba(13, 43, 36, 0.04);
+      --danger-soft: #fee2e2;
+      --shadow: 0 2px 10px rgba(13, 43, 36, 0.04);
+      --shadow-hover: 0 8px 24px rgba(13, 43, 36, 0.09);
       --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --hero-bg: #071915;
+      --hero-bg-2: #0d2620;
+      --hero-text: #f1f5f3;
+      --hero-muted: #93aba3;
+      --page-bg: #0d1614;
+      --card-bg: #14221f;
+      --card-subtle: #192a26;
+      --card-border: #243833;
+      --card-border-hover: #3b5c54;
+      --text: #edf3f0;
+      --text-muted: #96aaa3;
+      --pill-bg: #14221f;
+      --pill-border: #2a403a;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.38);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -41,56 +74,67 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--page-bg);
       color: var(--text);
-      padding-bottom: calc(44px + env(safe-area-inset-bottom));
-      line-height: 1.45;
+      padding-bottom: calc(52px + env(safe-area-inset-bottom));
+      line-height: 1.48;
       -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* DARK FOREST HERO HEADER (Matches right screenshot) */
+    /* EDITORIAL DARK FOREST HERO */
     .hero {
-      background: var(--hero-bg);
+      background: linear-gradient(155deg, var(--hero-bg) 0%, var(--hero-bg-2) 100%);
       color: var(--hero-text);
-      padding: calc(16px + env(safe-area-inset-top)) 22px 26px;
+      padding: calc(16px + env(safe-area-inset-top)) 22px 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .hero-inner {
-      max-width: 1220px;
-      margin: 0 auto;
-    }
+    .hero-inner { max-width: 1240px; margin: 0 auto; }
     .hero-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 18px;
+      flex-wrap: wrap;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 600;
       color: var(--hero-text);
     }
     .brand-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 7px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
       background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       display: grid;
       place-items: center;
+    }
+    .ver-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      letter-spacing: 0.02em;
     }
     .hero-right {
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 0.85rem;
+      gap: 10px;
+      font-size: 0.84rem;
       color: var(--hero-muted);
     }
-    .scan-chip {
-      background: rgba(255, 255, 255, 0.12);
+    .scan-chip, .theme-btn {
+      background: rgba(255, 255, 255, 0.1);
       color: var(--hero-text);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 999px;
       padding: 6px 13px;
       font-family: inherit;
@@ -100,22 +144,19 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: background 0.15s ease;
     }
-    .scan-chip:hover { background: rgba(255, 255, 255, 0.2); }
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #94a3b8;
-    }
-    .dot.online { background: #34d399; }
+    .theme-btn { padding: 6px 10px; }
+    .scan-chip:hover, .theme-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+    .dot.online { background: #34d399; box-shadow: 0 0 6px rgba(52, 211, 153, 0.7); }
     .dot.syncing { background: #fbbf24; }
 
     .hero-headline {
       font-family: 'Instrument Serif', Georgia, "Times New Roman", serif;
-      font-size: clamp(2.6rem, 6vw, 3.7rem);
+      font-size: clamp(2.5rem, 5.5vw, 3.6rem);
       font-weight: 400;
-      line-height: 1.05;
+      line-height: 1.04;
       margin: 0 0 18px 0;
       letter-spacing: -0.01em;
       color: var(--hero-text);
@@ -125,15 +166,10 @@
       display: block;
       font-size: 0.8rem;
       font-weight: 500;
-      color: var(--hero-text);
+      color: var(--hero-muted);
       margin-bottom: 8px;
-      opacity: 0.92;
     }
-    .search-box-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
+    .search-box-wrap { position: relative; display: flex; align-items: center; }
     .search-icon {
       position: absolute;
       left: 16px;
@@ -145,14 +181,16 @@
       width: 100%;
       background: #ffffff;
       color: #111827;
-      border: none;
+      border: 2px solid transparent;
       border-radius: 12px;
-      padding: 14px 42px;
+      padding: 14px 44px;
       font-family: inherit;
       font-size: 0.98rem;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
       outline: none;
+      transition: border-color 0.15s ease;
     }
+    .search-input:focus { border-color: #34d399; }
     .search-input::placeholder { color: #8c9692; }
     .clear-btn {
       position: absolute;
@@ -172,17 +210,13 @@
     .clear-btn.show { display: flex; }
 
     /* MAIN CONTAINER */
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 0 22px;
-    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 22px; }
 
-    /* UNDERLINE NAVIGATION TABS (Search | Browse | Spending | Card Match | Import & Sync) */
+    /* UNDERLINE NAVIGATION TABS */
     .tabs-bar {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 26px;
       border-bottom: 1px solid var(--card-border);
       margin-top: 8px;
       overflow-x: auto;
@@ -193,19 +227,20 @@
       background: none;
       border: none;
       border-bottom: 2.5px solid transparent;
-      padding: 12px 2px;
+      padding: 13px 2px;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 500;
       color: var(--text-muted);
       cursor: pointer;
       white-space: nowrap;
+      transition: color 0.15s ease;
     }
     .tab-btn:hover { color: var(--text); }
     .tab-btn.active {
       color: var(--text);
       font-weight: 600;
-      border-bottom-color: var(--hero-bg);
+      border-bottom-color: var(--accent);
     }
 
     /* STORE PILLS & SUB-FILTERS */
@@ -216,39 +251,37 @@
       justify-content: space-between;
       gap: 12px;
       margin-top: 18px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill {
-      background: #ffffff;
+      background: var(--pill-bg);
       color: var(--text);
       border: 1px solid var(--pill-border);
       border-radius: 999px;
-      padding: 7px 16px;
+      padding: 7px 15px;
       font-family: inherit;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 500;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .pill:hover { border-color: var(--hero-bg); }
+    .pill:hover { border-color: var(--accent); }
     .pill.active {
       background: var(--hero-bg);
-      color: var(--hero-text);
+      color: #f7f6f0;
       border-color: var(--hero-bg);
       font-weight: 600;
     }
-
-    .sub-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    [data-theme="dark"] .pill.active {
+      background: var(--accent);
+      color: #061813;
+      border-color: var(--accent);
     }
+
+    .sub-controls { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill-select {
-      background: #ffffff;
+      background: var(--pill-bg);
       color: var(--text);
       border: 1px solid var(--pill-border);
       border-radius: 999px;
@@ -260,32 +293,40 @@
       outline: none;
     }
 
-    .count-line {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
+    /* LIVE FILTER SUMMARY STRIP */
+    .stats-strip {
       display: flex;
-      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      box-shadow: var(--shadow);
     }
+    .stats-strip strong { color: var(--text); font-weight: 700; }
+    .stats-strip .sav-hi { color: var(--accent); font-weight: 600; }
+    .stats-metrics { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 
-    /* RESPONSIVE CARD GRID: 3 columns on desktop, 2 on iPad, 1 on iPhone */
+    /* RESPONSIVE CARD GRID */
     .grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
     }
-    @media (max-width: 980px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
+    @media (max-width: 980px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 620px) {
       .grid { grid-template-columns: 1fr; }
       .hero { padding: calc(14px + env(safe-area-inset-top)) 16px 22px; }
       .container { padding: 0 16px; }
     }
 
-    /* PURCHASE CARD */
+    /* PURCHASE / RECEIPT CARD */
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -295,78 +336,116 @@
       flex-direction: column;
       justify-content: space-between;
       box-shadow: var(--shadow);
-      transition: border-color 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .card:hover { border-color: #b5b2a4; }
+    .card:hover {
+      border-color: var(--card-border-hover);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
 
     .card-top-meta {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
-      margin-bottom: 12px;
+      margin-bottom: 11px;
       flex-wrap: wrap;
     }
+    .meta-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .store-badge {
       display: inline-block;
       padding: 3px 9px;
       border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
     }
     .st-Amazon { background: #faedd8; color: #8c5308; }
-    .st-Costco { background: #e3eee8; color: #134e3e; }
-    .st-Sams { background: #e1ebf5; color: #164778; }
-    .st-Lowes { background: #e4e7f7; color: #28357a; }
-    .st-HomeDepot { background: #fbe5d8; color: #9c380c; }
+    .st-Costco { background: #dff0e8; color: #124d3d; }
+    .st-Sams { background: #dfeaf7; color: #154575; }
+    .st-Lowes { background: #e3e6fa; color: #26347a; }
+    .st-HomeDepot { background: #fce4d6; color: #9c380c; }
     .st-Other { background: #eceae2; color: #45524d; }
 
+    [data-theme="dark"] .st-Amazon { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    [data-theme="dark"] .st-Costco { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    [data-theme="dark"] .st-Sams { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    [data-theme="dark"] .st-Lowes { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; }
+    [data-theme="dark"] .st-HomeDepot { background: rgba(249, 115, 22, 0.22); color: #fdba74; }
+    [data-theme="dark"] .st-Other { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+
+    .cat-tag {
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
     .card-item-title {
-      font-size: 1.03rem;
+      font-size: 1.01rem;
       font-weight: 700;
       color: var(--text);
       margin: 0 0 6px 0;
       line-height: 1.38;
       display: -webkit-box;
-      -webkit-line-clamp: 4;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
     .card-sku {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-muted);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .card-footer {
       margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+    }
+    .price-line {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
     }
     .card-price {
       font-size: 1.24rem;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 2px;
     }
-    .card-discount {
-      font-size: 0.8rem;
-      color: var(--accent);
-      font-weight: 500;
-    }
-    .card-pay {
-      font-size: 0.8rem;
+    .price-orig {
+      font-size: 0.84rem;
       color: var(--text-muted);
+      text-decoration: line-through;
     }
+    .save-pill {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .card-pay { font-size: 0.79rem; color: var(--text-muted); }
     .card-link {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      margin-top: 12px;
+      margin-top: 10px;
       padding: 0;
       background: none;
       border: none;
-      color: var(--hero-bg);
+      color: var(--accent);
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -380,20 +459,21 @@
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px;
       box-shadow: var(--shadow);
       margin-top: 18px;
     }
     .serif-h2 {
       font-family: 'Instrument Serif', Georgia, serif;
-      font-size: 1.6rem;
+      font-size: 1.65rem;
       font-weight: 400;
       margin: 0 0 12px 0;
+      color: var(--text);
     }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 14px;
       margin-top: 18px;
     }
@@ -401,83 +481,112 @@
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 18px;
       box-shadow: var(--shadow);
     }
-    .kpi-lbl { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.04em; }
-    .kpi-val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
-    .kpi-sub { font-size: 0.78rem; color: var(--accent); margin-top: 2px; }
+    .kpi-lbl { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; margin-top: 5px; }
+    .kpi-sub { font-size: 0.79rem; color: var(--accent); margin-top: 3px; font-weight: 500; }
 
     .two-col {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
       gap: 16px;
     }
-    .bar-row { margin-bottom: 11px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 4px; }
-    .bar-bg { height: 8px; background: #efede6; border-radius: 999px; overflow: hidden; }
-    .bar-fg { height: 100%; background: var(--hero-bg); border-radius: 999px; }
+    .bar-row { margin-bottom: 12px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 5px; }
+    .bar-bg { height: 8px; background: var(--card-subtle); border-radius: 999px; overflow: hidden; border: 1px solid var(--card-border); }
+    .bar-fg { height: 100%; background: var(--accent); border-radius: 999px; }
 
     .btn {
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       border-radius: 10px;
       border: 1px solid var(--pill-border);
-      background: #ffffff;
+      background: var(--pill-bg);
       color: var(--text);
       padding: 9px 14px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: all 0.15s ease;
     }
-    .btn:hover { border-color: var(--hero-bg); }
-    .btn-dark { background: var(--hero-bg); color: var(--hero-text); border-color: var(--hero-bg); }
+    .btn:hover { border-color: var(--accent); }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; border-radius: 8px; }
+    .btn-dark { background: var(--hero-bg); color: #f7f6f0; border-color: var(--hero-bg); }
+    [data-theme="dark"] .btn-dark { background: var(--accent); color: #061813; border-color: var(--accent); }
 
     .dropzone {
-      border: 2px dashed #b9b6a8;
-      background: #faf9f5;
+      border: 2px dashed var(--card-border-hover);
+      background: var(--card-subtle);
       border-radius: var(--radius);
       padding: 28px 16px;
       text-align: center;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .dropzone:hover { border-color: var(--hero-bg); background: #f2f0e8; }
+    .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); }
 
     .field {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--pill-border);
+      background: var(--card-bg);
+      color: var(--text);
       font-family: inherit;
       font-size: 0.9rem;
     }
 
     .table-wrap { overflow-x: auto; border: 1px solid var(--card-border); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--card-border); text-align: left; }
-    th { background: #faf9f5; color: var(--text-muted); font-weight: 600; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--card-border); text-align: left; vertical-align: top; }
+    th { background: var(--card-subtle); color: var(--text-muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    tr:last-child td { border-bottom: none; }
 
     .price-banner {
-      background: #ffffff;
+      background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-left: 4px solid var(--hero-bg);
+      border-left: 4px solid var(--accent);
       border-radius: var(--radius);
-      padding: 12px 16px;
+      padding: 13px 16px;
       margin-bottom: 16px;
       display: none;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
+      box-shadow: var(--shadow);
     }
     .price-banner.show { display: flex; }
 
+    /* VAULT HEALTH STORE CARDS */
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .vault-card {
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .vault-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .vault-warn { font-size: 0.74rem; font-weight: 600; color: var(--warn); }
+
+    /* MODAL */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(13, 43, 36, 0.55);
+      background: rgba(8, 22, 18, 0.62);
+      backdrop-filter: blur(3px);
       z-index: 60;
       display: none;
       align-items: center;
@@ -486,16 +595,118 @@
     }
     .modal-bg.open { display: flex; }
     .modal-box {
-      background: #ffffff;
+      background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
+      border-radius: 18px;
       width: 100%;
-      max-width: 740px;
-      max-height: 88vh;
+      max-width: 780px;
+      max-height: 90vh;
       overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 24px 48px rgba(0,0,0,0.25);
+      padding: 24px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.35);
     }
+    .totals-box {
+      margin-top: 16px;
+      margin-left: auto;
+      max-width: 300px;
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+    }
+    .tot-row { display: flex; justify-content: space-between; padding: 3px 0; }
+    .tot-row.grand {
+      border-top: 1px solid var(--card-border);
+      margin-top: 6px;
+      padding-top: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .raw-pre {
+      margin-top: 10px;
+      padding: 12px;
+      background: var(--card-subtle);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      white-space: pre-wrap;
+      max-height: 240px;
+      overflow-y: auto;
+      color: var(--text-muted);
+    }
+
+    .pill-cnt {
+      font-size: 0.74rem;
+      opacity: 0.68;
+      margin-left: 4px;
+      font-weight: 500;
+    }
+    .note-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--warn);
+      background: var(--warn-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .spending-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .modal-bg.open .modal-box {
+      animation: modalIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      z-index: 90;
+      background: var(--hero-bg);
+      color: #f7f6f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    [data-theme="dark"] .toast { background: #1e352f; border-color: rgba(52, 211, 153, 0.35); }
+    .kbd-hint {
+      position: absolute;
+      right: 14px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #9ca3af;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      padding: 1px 6px;
+      pointer-events: none;
+    }
+    .clear-btn.show + .kbd-hint { display: none; }
+    @media (max-width: 620px) { .kbd-hint { display: none; } }
   </style>
 </head>
 <body>
@@ -505,12 +716,14 @@
       <div class="hero-top">
         <div class="brand">
           <div class="brand-badge">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
           </div>
           <span>Receipt Tracker</span>
+          <span class="ver-pill">v4.2</span>
         </div>
         <div class="hero-right">
           <span id="monthDisplay">November 2026</span>
+          <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle Light/Dark mode" aria-label="Toggle theme">🌙</button>
           <button class="scan-chip" onclick="setView('import')">
             <span class="dot" id="syncDot"></span>
             <span id="syncChipText">+ Import / Sync</span>
@@ -520,13 +733,14 @@
 
       <h1 class="hero-headline" id="heroTitle">Find a purchase</h1>
 
-      <label class="search-label" for="searchInput">Search by SKU or item description</label>
+      <label class="search-label" for="searchInput">Search by item description, SKU, order #, store, or card last 4</label>
       <div class="search-box-wrap">
         <span class="search-icon">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </span>
-        <input id="searchInput" class="search-input" type="search" placeholder="Try Ninja Crispi or 1872239" autocomplete="off" />
+        <input id="searchInput" class="search-input" type="search" placeholder="Try Ninja Crispi, Fire TV, 5260514, or 7491" autocomplete="off" />
         <button id="clearBtn" class="clear-btn" onclick="clearSearch()" aria-label="Clear search">✕</button>
+        <span class="kbd-hint">/</span>
       </div>
     </div>
   </header>
@@ -555,8 +769,12 @@
           </select>
         </div>
       </div>
-      <div class="count-line">
+      <div class="stats-strip">
         <span id="summaryLine">0 items on 0 receipts</span>
+        <div class="stats-metrics">
+          <span>Filtered Spend: <strong id="stripSpend">$0.00</strong></span>
+          <span class="sav-hi" id="stripSavWrap" style="display:none;">Saved: <span id="stripSav">$0.00</span></span>
+        </div>
       </div>
     </div>
 
@@ -571,7 +789,7 @@
       </div>
 
       <div class="grid" id="itemsGrid"></div>
-      <div style="text-align:center;margin-top:20px;">
+      <div style="text-align:center;margin-top:22px;">
         <button id="moreItemsBtn" class="btn" style="display:none;" onclick="itemsLimit+=60;renderSearch();">Show More Items</button>
       </div>
     </section>
@@ -579,17 +797,24 @@
     <!-- VIEW 2: BROWSE RECEIPTS -->
     <section id="view-browse" class="view">
       <div class="grid" id="receiptsGrid"></div>
-      <div style="text-align:center;margin-top:20px;">
+      <div style="text-align:center;margin-top:22px;">
         <button id="moreReceiptsBtn" class="btn" style="display:none;" onclick="receiptsLimit+=45;renderBrowse();">Show More Receipts</button>
       </div>
     </section>
 
     <!-- VIEW 3: SPENDING -->
     <section id="view-spending" class="view">
+      <div class="spending-head">
+        <span style="font-size:0.86rem;color:var(--text-muted);" id="spendScopeLabel">All-time household spending summary</span>
+        <div class="sub-controls">
+          <select id="spendYearSelect" class="pill-select" onchange="renderSpending()"><option value="ALL">All Years</option></select>
+          <select id="spendStoreSelect" class="pill-select" onchange="renderSpending()"><option value="ALL">All Stores</option></select>
+        </div>
+      </div>
       <div class="kpi-grid">
         <div class="kpi"><div class="kpi-lbl">Total Spend</div><div class="kpi-val" id="kpiSpend">$0.00</div><div class="kpi-sub" id="kpiRecs">0 receipts</div></div>
         <div class="kpi"><div class="kpi-lbl">Line Items</div><div class="kpi-val" id="kpiItems">0</div><div class="kpi-sub" id="kpiAvg">$0.00 avg receipt</div></div>
-        <div class="kpi"><div class="kpi-lbl">Instant Savings</div><div class="kpi-val" id="kpiSav">$0.00</div><div class="kpi-sub">Warehouse &amp; promo discounts</div></div>
+        <div class="kpi"><div class="kpi-lbl">Instant Savings</div><div class="kpi-val" id="kpiSav">$0.00</div><div class="kpi-sub">Warehouse, military &amp; promo discounts</div></div>
         <div class="kpi"><div class="kpi-lbl">Sales Tax</div><div class="kpi-val" id="kpiTax">$0.00</div><div class="kpi-sub" id="kpiTaxRate">0.0% effective rate</div></div>
       </div>
       <div class="two-col">
@@ -626,59 +851,75 @@
 
     <!-- VIEW 5: IMPORT & FIREBASE SYNC -->
     <section id="view-import" class="view">
-      <div class="panel">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-          <h2 class="serif-h2" style="margin:0;">Scan Google Drive Receipt Folders</h2>
-          <button class="btn" onclick="loadSampleData()">Load Sample Receipts</button>
-        </div>
-        <p style="margin-top:0;font-size:0.88rem;color:var(--text-muted);">
-          Select your synced <strong>Gemini Projects</strong> folder (or any <code>Receipts - *</code> folder) on your Mac. Automatically extracts SKUs, prices, discounts, and card digits, and deduplicates across both web-scraped and emailed receipts.
-        </p>
-        <div class="dropzone" onclick="document.getElementById('folderInput').click()">
-          <strong>📁 Choose Receipt Folder(s) in Finder</strong>
-          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Parses Costco, Sam's Club, Amazon, Lowe's, Home Depot &amp; email PDFs locally</div>
-          <input id="folderInput" type="file" webkitdirectory directory multiple accept=".pdf,application/pdf" style="display:none;" />
-        </div>
-        <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
-          <button class="btn" onclick="document.getElementById('filesInput').click()">+ Select Individual PDFs</button>
-          <input id="filesInput" type="file" multiple accept=".pdf,application/pdf" style="display:none;" />
-          <button class="btn" onclick="exportJSON()">⬇ Export JSON Backup</button>
-          <button class="btn" onclick="document.getElementById('jsonInput').click()">⬆ Import JSON Backup</button>
-          <input id="jsonInput" type="file" accept=".json,application/json" style="display:none;" />
-          <button class="btn" style="color:var(--danger);" onclick="clearLocalDB()">🗑 Clear Local Cache</button>
-        </div>
-        <div id="progWrap" style="display:none;margin-top:14px;">
-          <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:600;margin-bottom:4px;">
-            <span id="progText">Scanning...</span><span id="progPct">0%</span>
+      <div class="two-col">
+        <div class="panel">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <h2 class="serif-h2" style="margin:0;">Scan Receipt Folders</h2>
+            <button class="btn btn-sm" onclick="loadSampleData()">Load Sample</button>
           </div>
-          <div class="bar-bg"><div class="bar-fg" id="progFill" style="width:0%;"></div></div>
+          <p style="margin-top:0;font-size:0.86rem;color:var(--text-muted);">
+            Select your synced <strong>Receipts</strong> folder (or any store subfolder). Dedicated parsers for Amazon, Costco, Sam's Club, Home Depot, and Lowe's run locally with memory-safe batching.
+          </p>
+          <div class="dropzone" onclick="document.getElementById('folderInput').click()">
+            <strong>📁 Choose Receipt Folder(s)</strong>
+            <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Scans subfolders recursively &bull; Auto-skips duplicates</div>
+            <input id="folderInput" type="file" webkitdirectory directory multiple accept=".pdf,application/pdf" style="display:none;" />
+          </div>
+          <div style="margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button class="btn" onclick="document.getElementById('filesInput').click()">+ Individual PDFs</button>
+            <input id="filesInput" type="file" multiple accept=".pdf,application/pdf" style="display:none;" />
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.82rem;font-weight:600;padding:8px 11px;border:1px solid var(--pill-border);border-radius:10px;background:var(--pill-bg);cursor:pointer;">
+              <input type="checkbox" id="overwriteChk" /> Overwrite existing PDFs
+            </label>
+          </div>
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn" onclick="reparseCached()">⚡ Re-parse Cached Text</button>
+            <button class="btn" onclick="exportJSON()">⬇ Export JSON</button>
+            <button class="btn" onclick="document.getElementById('jsonInput').click()">⬆ Import JSON</button>
+            <input id="jsonInput" type="file" accept=".json,application/json" style="display:none;" />
+            <button class="btn" style="color:var(--danger);" onclick="clearLocalDB()">🗑 Clear All Cache</button>
+          </div>
+          <div id="progWrap" style="display:none;margin-top:16px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:600;margin-bottom:5px;">
+              <span id="progText">Scanning...</span><span id="progPct">0%</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fg" id="progFill" style="width:0%;"></div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <h2 class="serif-h2" style="margin:0;">Firebase Cloud Sync</h2>
+            <span class="store-badge st-Costco" id="fbBadge">Local Only</span>
+          </div>
+          <p style="margin-top:0;font-size:0.85rem;color:var(--text-muted);">
+            Syncs parsed receipts, category overrides, and notes to <code>goobs-apps-aa819</code> across your Mac, iPhone, and iPad.
+          </p>
+          <div style="display:grid;gap:10px;">
+            <div>
+              <label style="font-size:0.78rem;font-weight:600;display:block;margin-bottom:4px;">Household Vault ID</label>
+              <input id="fbRoom" class="field" type="text" value="armbruster-receipts-vault" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem;font-weight:600;display:block;margin-bottom:4px;">Firebase Config JSON</label>
+              <textarea id="fbCfg" class="field" rows="3" style="font-family:monospace;font-size:0.78rem;" placeholder='{"apiKey":"...","authDomain":"goobs-apps-aa819.firebaseapp.com","projectId":"goobs-apps-aa819",...}'></textarea>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-dark" onclick="connectFirebase()">Save &amp; Connect</button>
+              <button class="btn" onclick="pushAllCloud()">⬆ Push Local to Cloud</button>
+              <button class="btn" onclick="pullAllCloud()">⬇ Pull Cloud to Local</button>
+            </div>
+            <div id="fbMsg" style="font-size:0.82rem;color:var(--accent);font-weight:600;"></div>
+          </div>
         </div>
       </div>
 
       <div class="panel">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-          <h2 class="serif-h2" style="margin:0;">Firebase Cloud Sync (goobs-apps-aa819)</h2>
-          <span class="store-badge st-Costco" id="fbBadge">Local Only</span>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <h2 class="serif-h2" style="margin:0;">Vault Health by Store</h2>
+          <span style="font-size:0.82rem;color:var(--text-muted);">Clear &amp; re-import any individual store without touching the rest</span>
         </div>
-        <p style="margin-top:0;font-size:0.86rem;color:var(--text-muted);">
-          Paste your Firebase Web App config JSON from <code>goobs-apps-aa819</code> to sync your indexed receipts, SKU overrides, and notes across your iPhone, iPad, and Mac.
-        </p>
-        <div style="display:grid;gap:10px;max-width:640px;">
-          <div>
-            <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:4px;">Household Vault ID</label>
-            <input id="fbRoom" class="field" type="text" value="armbruster-receipts-vault" />
-          </div>
-          <div>
-            <label style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:4px;">Firebase Config JSON</label>
-            <textarea id="fbCfg" class="field" rows="4" style="font-family:monospace;font-size:0.8rem;" placeholder='{"apiKey":"...","authDomain":"goobs-apps-aa819.firebaseapp.com","projectId":"goobs-apps-aa819",...}'></textarea>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="btn btn-dark" onclick="connectFirebase()">Save &amp; Connect</button>
-            <button class="btn" onclick="pushAllCloud()">⬆ Push Local to Cloud</button>
-            <button class="btn" onclick="pullAllCloud()">⬇ Pull Cloud to Local</button>
-          </div>
-          <div id="fbMsg" style="font-size:0.82rem;color:var(--text-muted);font-weight:500;"></div>
-        </div>
+        <div id="vaultHealthGrid" class="vault-grid"></div>
       </div>
     </section>
   </main>
@@ -686,27 +927,33 @@
   <!-- FULL RECEIPT MODAL -->
   <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;">
         <div>
           <span class="store-badge" id="mStore">Store</span>
-          <h2 class="serif-h2" id="mTitle" style="margin:8px 0 2px;">Receipt Details</h2>
+          <h2 class="serif-h2" id="mTitle" style="margin:8px 0 3px;">Receipt Details</h2>
           <div id="mSub" style="font-size:0.84rem;color:var(--text-muted);"></div>
         </div>
-        <button class="btn" onclick="closeModal()">✕ Close</button>
+        <button class="btn btn-sm" onclick="closeModal()">✕ Close</button>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <input id="mNoteInput" class="field" placeholder="Add receipt note..." />
+        <input id="mNoteInput" class="field" placeholder="Add receipt note (warranty, project, reimbursement)..." />
         <button class="btn btn-dark" onclick="saveNote()">Save</button>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Item &amp; SKU</th><th>Qty</th><th>Amount</th><th>Category</th></tr></thead>
+          <thead><tr><th>Item &amp; SKU</th><th>Qty</th><th style="text-align:right;">Amount</th><th>Category</th></tr></thead>
           <tbody id="mItems"></tbody>
         </table>
       </div>
-      <div id="mTotals" style="margin-top:14px;text-align:right;font-size:0.9rem;"></div>
+      <div id="mTotals" class="totals-box"></div>
+      <details id="mRawWrap" style="margin-top:14px;display:none;">
+        <summary style="font-size:0.8rem;font-weight:600;color:var(--text-muted);cursor:pointer;">Inspect Raw Extracted PDF Text</summary>
+        <pre id="mRawPre" class="raw-pre"></pre>
+      </details>
     </div>
   </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -719,6 +966,7 @@
   const LS_NOTE = 'rt_v3_notes';
   const LS_CFG = 'goobs_receipts_fb_cfg_v1';
   const LS_ROOM = 'goobs_receipts_fb_room_v1';
+  const LS_THEME = 'rt_v4_theme';
 
   const CATEGORIES = [
     'Groceries & Meat', 'Household & Paper', 'Pool & Patio', 'Home Improvement',
@@ -734,6 +982,18 @@
   if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   }
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+  }
+  function toggleTheme() {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(LS_THEME, next);
+    applyTheme(next);
+  }
+  applyTheme(localStorage.getItem(LS_THEME) || 'light');
 
   function openDB() {
     return new Promise((res, rej) => {
@@ -765,6 +1025,16 @@
   const normKey = s => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const fmtMoney = n => '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const storeLabel = s => s === 'Sams' ? "Sam's" : s === 'HomeDepot' ? 'Home Depot' : s === 'Lowes' ? "Lowe's" : s;
+  const escHtml = s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
 
   function fmtDate(iso) {
     if (!iso || iso.length < 10) return iso || '';
@@ -777,16 +1047,16 @@
     const k = normKey(desc);
     if (overrides[k]) return overrides[k];
     if (/cat food|friskies|temptations|cat litter|scratcher|catnip/.test(k)) return 'Pets (Phil & Chuck)';
-    if (/chlorine|pool|float|lounger|citronella|sprinkler|patio|grill cover|deck box|sunshade|water blaster/.test(k)) return 'Pool & Patio';
-    if (/chicken|wing|beef|turkey|shrimp|salmon|crab|lobster|cod|fillet|pork|ham|brisket|bacon|sausage|steak|tilapia|meatball|cheese|milk|cream|egg|potato|mushroom|spinach|broccoli|orange|grape|blueberr|pomegranate|bread|tortilla|buns|pasta|ravioli|tortellini|soup|salsa|queso|hummus|guacamole|olive|pickle|ketchup|sauce|seasoning|rub|marinade|coffee|k cup|popcorn|chips|cracker|goldfish|pretzel|candy|chocolate|pizza|egg roll|sushi|salad|maple syrup|butter|yogurt|granola|almond|pistachio|peanut butter|anthm|lav gran|branch s can/.test(k)) return 'Groceries & Meat';
+    if (/chlorine|chlorinating|pool|float|lounger|citronella|sprinkler|patio|grill cover|deck box|sunshade|water blaster/.test(k)) return 'Pool & Patio';
+    if (/gift card|topgolf|ornament|snowman|wreath|garland|halloween|christmas|roll wrap|lego|pokemon|disney|toy|game|puzzle|stamp|bouquet/.test(k)) return 'Gifts & Seasonal';
+    if (/chicken|wing|beef|turkey|shrimp|salmon|crab|lobster|cod|fillet|scallop|pork|ham|brisket|bacon|sausage|steak|tilapia|meatball|jerky|cheese|milk|cream|egg|potato|fries|tomato|mushroom|spinach|broccoli|orange|grape|banana|blueberr|pomegranate|bread|tortilla|buns|pasta|ravioli|tortellini|soup|salsa|queso|hummus|guacamole|olive oil|olive|pickle|ketchup|hot sauce|sauce|seasoning|tequila lime|rub|marinade|coffee|espresso|goldespresso|k cup|tea|bigelow|popcorn|chips|cracker|goldfish|pretzel|candy|chocolate|pizza|egg roll|sushi|salad|maple syrup|butter|unslt butter|yogurt|granola|protein|almond|pistachio|peanut butter|anthm|lav gran|branch s can|pastry|crisp bar|baking soda/.test(k)) return 'Groceries & Meat';
     if (/soda|coca cola|zevia|gatorade|lemonade|sunnyd|water|wine|hard lemonade|drink/.test(k)) return 'Dining & Beverages';
-    if (/charmin|bounty|paper towel|toilet paper|tissue|trash bag|clean up bag|chinet|paper plate|paper bowl|cutlery|dawn|tide|detergent|airwick|freshener|storage container|hefty|hanger|mop|bissell|vacuum|rug|towel|shower|quilt/.test(k)) return 'Household & Paper';
+    if (/charmin|bounty|paper towel|toilet paper|tissue|trash bag|clean up bag|chinet|paper plate|paper bowl|cutlery|t spoon|spoon|swiffer|easyoff|cleartouch|cascshnboost|oxipods|dawn|tide|detergent|airwick|freshener|storage container|hefty|hanger|mop|bissell|vacuum|rug|towel|shower|quilt|blanket|salt pepper|grinder|chefsapron|apron|sideboard|buffet|furniture/.test(k)) return 'Household & Paper';
     if (/fire tv|alexa|ninja crispi|usb|hdmi|cable|charger|monitor|light bar|extension cord|outlet|thermometer|bluetooth|microwave|gaming chair|turbotax|battery|camera|router|sd card/.test(k)) return 'Electronics & Tech';
     if (/glue gun|glue stick|paint set|cricut|filament|sublimation|vinyl|craft|ribbon/.test(k)) return 'Crafting & Maker';
-    if (/duct tape|weed|grass killer|ortho|lumber|drill|saw|wrench|screw|bolt|paint|primer|faucet|valve|pipe|filter|mulch|fertilizer/.test(k)) return 'Home Improvement';
-    if (/shirt|tee|jersey|jacket|pant|cargo|shorts|swim trunk|sweater|shoes|skechers|slip on|sock|hat|glasses|fitsover/.test(k)) return 'Clothing & Apparel';
-    if (/pharmacy|prescription|tampon|tampax|pad|always|liner|acetaminophen|ibuprofen|toothbrush|colgate|shampoo|conditioner|dove|body wash|everyman jack|razor|lotion|vitamin|medicine/.test(k)) return 'Health & Personal Care';
-    if (/ornament|snowman|wreath|garland|halloween|christmas|roll wrap|lego|pokemon|disney|toy|game|puzzle|stamp|bouquet/.test(k)) return 'Gifts & Seasonal';
+    if (/hedge trimmer|trimmer|duct tape|weed|grass killer|ortho|lumber|drill|saw|wrench|screw|bolt|paint|primer|faucet|valve|pipe|filter|mulch|fertilizer/.test(k)) return 'Home Improvement';
+    if (/shirt|tee|jersey|jacket|pant|cargo|shorts|swim trunk|sweater|shoes|skechers|slip on|sock|hat|sunglass|glasses|wayfarer|fitsover/.test(k)) return 'Clothing & Apparel';
+    if (/pharmacy|prescription|tampon|tampax|pad|always|liner|acetaminophen|ibuprofen|toothbrush|toothpaste|crest|colgate|pantene|olay|shampoo|conditioner|dove|body wash|everyman jack|razor|lotion|vitamin|medicine|bath body/.test(k)) return 'Health & Personal Care';
     if (store === 'HomeDepot' || store === 'Lowes') return 'Home Improvement';
     return 'Other';
   }
@@ -794,8 +1064,8 @@
   function detectStore(fn, txt) {
     const f = fn.toLowerCase(), t = txt.toLowerCase();
     if (f.includes('sams') || t.includes("sam's club") || t.includes('samsclub.com')) return 'Sams';
-    if (f.includes('costco') || t.includes('costco.com') || t.includes('whse:')) return 'Costco';
-    if (f.includes('amazon') || t.includes('amazon.com') || /order #\s*\d{3}-\d{7}-\d{7}/.test(t)) return 'Amazon';
+    if (f.includes('costco') || t.includes('costco.com') || t.includes('whse:') || /stafford bus ctr|warehouse receipt/.test(t)) return 'Costco';
+    if (f.includes('amazon') || t.includes('amazon.com') || /order #\s*[a-z0-9]{3}-\d{7}-\d{7}/.test(t)) return 'Amazon';
     if (f.includes('lowes') || f.includes("lowe's") || t.includes("lowe's")) return 'Lowes';
     if (f.includes('home depot') || f.includes('homedepot') || t.includes('home depot')) return 'HomeDepot';
     return 'Other';
@@ -812,20 +1082,60 @@
     return '2026-01-01';
   }
 
+  function repairLines(txt) {
+    const raw = txt.split('\n').map(l => l.trim()).filter(Boolean);
+    const lines = [];
+    for (let i = 0; i < raw.length; i++) {
+      const cur = raw[i];
+      if (lines.length && /\d+\.\d$/.test(lines[lines.length - 1]) && /^\d-?$/.test(cur)) {
+        lines[lines.length - 1] += cur;
+      } else {
+        lines.push(cur);
+      }
+    }
+    return lines;
+  }
+
+  /* ==================== STORE PARSERS (v4.2) ==================== */
+
   function parseSams(fn, txt) {
     const date = parseDate(fn, txt);
-    const orderId = (txt.match(/Receipt \/ Order #\s*([A-Z0-9 ]+)/i) || [])[1]?.trim() || fn.replace(/\.pdf$/i,'');
-    const location = (txt.match(/Location\s+([^\n]+)/i) || [])[1]?.trim() || "Sam's Club";
+    const orderId = (txt.match(/Receipt \/ Order #\s*([A-Z0-9 -]+)/i) || [])[1]?.trim() || fn.replace(/\.pdf$/i, '');
+    const isDigital = /Type\s+Digital delivery/i.test(txt) || /Digital delivery/i.test(fn);
+    const location = (txt.match(/Location\s+([^\n]+)/i) || [])[1]?.trim() || (isDigital ? "Sam's Club Digital" : "Sam's Club");
     const cards = [];
     const cr = /(Card ending \*?\d{4}|Sam's Cash)\s+\$([\d,.]+)/gi; let cm;
     while ((cm = cr.exec(txt)) !== null) cards.push(cm[1].replace('*', ''));
-    const payment = cards.length ? cards.join(' + ') : 'Card';
+    const payment = cards.length ? [...new Set(cards)].join(' + ') : 'Card';
 
     const items = [];
     const body = (txt.match(/Item\s+Qty\s*\/\s*Price\s+Amount([\s\S]*?)Subtotal\s+\$/i) || [])[1];
     if (body) {
       let buf = [];
-      for (const line of body.trim().split('\n').map(l => l.trim()).filter(Boolean)) {
+      const rowLines = repairLines(body);
+      for (const line of rowLines) {
+        const soloSav = line.match(/^\$([\d,.]+)\s+savings\s*\(was\s+\$[\d,.]+\)$/i);
+        if (soloSav && !buf.length && items.length) {
+          const sv = parseFloat(soloSav[1].replace(/,/g, ''));
+          const prev = items[items.length - 1];
+          prev.discount = +((prev.discount || 0) + sv).toFixed(2);
+          if (prev.unitPrice <= prev.total) prev.unitPrice = +(prev.total + prev.discount).toFixed(2);
+          continue;
+        }
+        // Match one or more inline "Item Title Qty N @ $X.XX $Y.YY" or "Item Title N.NN lb @ $X.XX/lb $Y.YY"
+        const inlineRow = line.match(/^(.+?)\s+((?:Shipment \d+\s*\|\s*)?(?:Qty\s+\d+\s+@\s+\$[\d,.]+|[\d.]+\s*lb\s+@\s+\$[\d,.]+\/lb))\s+\$([\d,.]+)$/i);
+        if (inlineRow) {
+          const rawDesc = (buf.length ? buf.join(' ') + ' ' : '') + inlineRow[1];
+          const sav = parseFloat((rawDesc.match(/\$([\d,.]+)\s+savings\s*\(was\s+\$[\d,.]+\)/i) || [])[1] || 0);
+          const desc = rawDesc.replace(/\$[\d,.]+\s+savings\s*\(was\s+\$[\d,.]+\)/i, '').trim();
+          const sku = (desc.match(/#\s*(\d{5,10})/) || [])[1] || '';
+          const clean = desc.replace(/#\s*\d{5,10}/, '').trim();
+          const total = parseFloat(inlineRow[3].replace(/,/g, ''));
+          const unitPrice = sav > 0 ? +(total + sav).toFixed(2) : total;
+          items.push({ desc: clean || "Sam's Item", sku, qtyLabel: inlineRow[2], unitPrice, total, discount: sav, category: catItem(clean, 'Sams') });
+          buf = [];
+          continue;
+        }
         const qp = line.match(/^(?:Shipment \d+\s*\|\s*)?(Qty\s+\d+\s+@\s+\$[\d,.]+|[\d.]+\s*lb\s+@\s+\$[\d,.]+\/lb)\s+\$([\d,.]+)$/i);
         const lp = line.match(/^\$([\d,.]+)$/);
         if (qp) {
@@ -835,52 +1145,77 @@
           const sku = (desc.match(/#\s*(\d{5,10})/) || [])[1] || '';
           const clean = desc.replace(/#\s*\d{5,10}/, '').trim();
           const total = parseFloat(qp[2].replace(/,/g, ''));
-          items.push({ desc: clean || "Sam's Item", sku, qtyLabel: qp[1], unitPrice: total, total, discount: sav, category: catItem(clean, 'Sams') });
+          const unitPrice = sav > 0 ? +(total + sav).toFixed(2) : total;
+          items.push({ desc: clean || "Sam's Item", sku, qtyLabel: qp[1], unitPrice, total, discount: sav, category: catItem(clean, 'Sams') });
           buf = [];
         } else if (lp && buf.length) {
           const total = parseFloat(lp[1].replace(/,/g, ''));
-          const desc = buf.join(' ').trim();
-          items.push({ desc, sku: '', qtyLabel: 'Qty 1', unitPrice: total, total, discount: 0, category: catItem(desc, 'Sams') });
+          const raw = buf.join(' ').trim();
+          const sav = parseFloat((raw.match(/\$([\d,.]+)\s+savings\s*\(was\s+\$[\d,.]+\)/i) || [])[1] || 0);
+          const desc = raw.replace(/\$[\d,.]+\s+savings\s*\(was\s+\$[\d,.]+\)/i, '').trim();
+          items.push({ desc, sku: '', qtyLabel: 'Qty 1', unitPrice: +(total + sav).toFixed(2), total, discount: sav, category: catItem(desc, 'Sams') });
           buf = [];
-        } else buf.push(line);
+        } else {
+          buf.push(line);
+        }
       }
     }
-    const total = parseFloat(((txt.match(/TOTAL\s+\$([\d,.]+)/i) || [])[1] || '0').replace(/,/g,'')) || items.reduce((s,i)=>s+i.total,0);
-    const subtotal = parseFloat(((txt.match(/Subtotal\s+\$([\d,.]+)/i) || [])[1] || total).toString().replace(/,/g,''));
-    const savings = parseFloat(((txt.match(/Savings\s+-\$?([\d,.]+)/i) || [])[1] || '0').replace(/,/g,''));
-    const tax = parseFloat(((txt.match(/Sales tax\s+\$([\d,.]+)/i) || [])[1] || '0').replace(/,/g,''));
-    return { id: fn, filename: fn, store: 'Sams', date, orderId, location, payment, subtotal, savings, tax, total, items };
+    const total = parseFloat(((txt.match(/(?:^|\n)\s*TOTAL\s+\$([\d,.]+)/im) || [])[1] || '0').replace(/,/g, '')) || items.reduce((s, i) => s + i.total, 0);
+    const subtotal = parseFloat(((txt.match(/\bSubtotal\s+\$([\d,.]+)/i) || [])[1] || total).toString().replace(/,/g, ''));
+    const savExplicit = parseFloat(((txt.match(/\bSavings\s+-\$?([\d,.]+)/i) || [])[1] || '0').replace(/,/g, ''));
+    const savings = savExplicit || +items.reduce((s, i) => s + (i.discount || 0), 0).toFixed(2);
+    const tax = parseFloat(((txt.match(/(?:Sales tax|\bTax)\s+\$([\d,.]+)/i) || [])[1] || '0').replace(/,/g, ''));
+    if (!items.length && total > 0) {
+      const cleanName = fn.replace(/\.pdf$/i, '').replace(/^20\d{2}-\d{2}-\d{2}[-\s]*/i, '').trim();
+      items.push({ desc: cleanName || "Sam's Club Purchase", sku: '', qtyLabel: 'Qty 1', unitPrice: +(total - tax).toFixed(2), total: +(total - tax).toFixed(2), discount: 0, category: catItem(cleanName || fn, 'Sams') });
+    }
+    return { id: fn, filename: fn, store: 'Sams', date, orderId, location, payment, subtotal, savings, tax, total, items, rawText: txt.slice(0, 8000) };
   }
 
   function parseCostco(fn, txt) {
     const date = parseDate(fn, txt);
-    const isOnline = /costco\.com|order number|online order|shipping/i.test(txt) && !/whse:/i.test(txt);
-    const location = isOnline ? 'Costco.com' : ((txt.match(/([A-Z]+\s+#\d+)/) || [])[1] || 'Costco Warehouse');
+    const isOnline = /costco\.com|order number|online order|shipping/i.test(txt) && !/whse:|CTR #\d+|SUBTOTAL/i.test(txt);
+    const location = isOnline ? 'Costco.com' : ((txt.match(/^([A-Z0-9 .]+#\d+)/m) || txt.match(/([A-Z0-9 ]+#\d+)/) || [])[1]?.trim() || 'Costco Warehouse');
     const card = (txt.match(/(?:X+|\*+|ending in\s*)(\d{4})/i) || [])[1];
     const payment = card ? `Card ending in ${card}` : 'Costco Visa';
     const items = []; let savCalc = 0;
-    const lines = txt.split('\n').map(l => l.trim()).filter(Boolean);
+    const lines = repairLines(txt);
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
-      const dm = line.match(/^\d+\s+\/\d+\s+([\d.]+)-$/);
+
+      // Costco instant savings: "395701 / 800111 1.60-", "400004 /1207907 4.00-", "399467 /POMEGRANATE 3.00-"
+      const dm = line.match(/^\d+\s*\/\s*([A-Z0-9]+)\s+([\d,]+\.\d{2})-$/i);
       if (dm) {
-        const d = parseFloat(dm[1]); savCalc += d;
-        if (items.length) { const p = items[items.length-1]; p.total = Math.max(0, +(p.total - d).toFixed(2)); p.discount = +((p.discount||0)+d).toFixed(2); }
+        const target = dm[1].toUpperCase();
+        const d = parseFloat(dm[2].replace(/,/g, ''));
+        savCalc += d;
+        let idx = -1;
+        for (let k = items.length - 1; k >= 0; k--) {
+          if (items[k].sku === target || items[k].desc.toUpperCase().startsWith(target)) { idx = k; break; }
+        }
+        if (idx === -1 && items.length) idx = items.length - 1;
+        if (idx >= 0) {
+          const p = items[idx];
+          p.total = Math.max(0, +(p.total - d).toFixed(2));
+          p.discount = +((p.discount || 0) + d).toFixed(2);
+        }
         continue;
       }
-      // Standard warehouse single-line format: SKU DESC PRICE
-      const im = line.match(/^(\d{4,8})\s+(.+?)\s+([\d,]+\.\d{2})\s*[YNFE]?$/);
-      if (im) {
-        const sku = im[1], desc = im[2].replace(/\*/g,'').trim(), total = parseFloat(im[3].replace(/,/g,''));
-        items.push({ desc, sku, qtyLabel: 'Qty 1', unitPrice: total, total, discount: 0, category: catItem(desc, 'Costco') });
+
+      // Standard warehouse item with optional leading tax flag ("E 978 HOT SAUCE 14.99 N", "800111 36CT T SPOON 7.99 Y")
+      const im = line.match(/^(?:[A-Z]\s+)?(\d{3,8})\s+(.+?)\s+([\d,]+\.\d{2})\s*[YNFE]?$/i);
+      if (im && !/^(?:SUBTOTAL|TAX|TOTAL|CHANGE|AMOUNT)/i.test(im[2])) {
+        const sku = im[1], desc = im[2].replace(/\*/g, '').trim(), price = parseFloat(im[3].replace(/,/g, ''));
+        items.push({ desc, sku, qtyLabel: 'Qty 1', unitPrice: price, total: price, discount: 0, category: catItem(desc, 'Costco') });
         continue;
       }
-      // Costco.com online format: Item # 123456 or SKU on its own line, with $price nearby
+
+      // Costco.com online item
       const onlineItem = line.match(/^(?:Item\s*#?\s*|#)(\d{5,8})\b/i);
       if (onlineItem) {
         const sku = onlineItem[1];
-        const desc = (lines[i-1] && !/order|date|qty|price|subtotal|tax|total|\$/i.test(lines[i-1])) ? lines[i-1] : (lines[i+1] || 'Costco.com Item');
+        const desc = (lines[i - 1] && !/order|date|qty|price|subtotal|tax|total|\$/i.test(lines[i - 1])) ? lines[i - 1] : (lines[i + 1] || 'Costco.com Item');
         let price = 0;
         for (let j = i; j <= Math.min(i + 4, lines.length - 1); j++) {
           const pm = lines[j].match(/^\$([\d,]+\.\d{2})$/);
@@ -892,21 +1227,9 @@
       }
     }
 
-    // Multi-line or inline total extraction
-    let total = 0;
-    const totInline = txt.match(/(?:\*{4}\s*TOTAL|Order Total|Grand Total|TOTAL)\s*:?\s*\$?([\d,]+\.\d{2})/i);
-    if (totInline) total = parseFloat(totInline[1].replace(/,/g, ''));
-    else {
-      const totIdx = lines.findIndex(l => /^(?:\*{4}\s*)?(?:TOTAL|Order Total|Grand Total):?$/i.test(l));
-      if (totIdx >= 0 && lines[totIdx + 1]) {
-        const pm = lines[totIdx + 1].match(/^\$?([\d,]+\.\d{2})$/);
-        if (pm) total = parseFloat(pm[1].replace(/,/g, ''));
-      }
-    }
-    if (!total) total = items.reduce((s,i)=>s+i.total,0);
-
-    let subtotal = total;
-    const subInline = txt.match(/SUBTOTAL\s*:?\s*\$?([\d,]+\.\d{2})/i);
+    // Word-boundary / line-start anchored totals so SUBTOTAL never matches TOTAL!
+    let subtotal = 0;
+    const subInline = txt.match(/\bSUBTOTAL\s*:?\s*\$?([\d,]+\.\d{2})/i);
     if (subInline) subtotal = parseFloat(subInline[1].replace(/,/g, ''));
     else {
       const subIdx = lines.findIndex(l => /^SUBTOTAL:?$/i.test(l));
@@ -917,7 +1240,7 @@
     }
 
     let tax = 0;
-    const taxInline = txt.match(/(?:Estimated Tax|Sales Tax|TAX)\s*:?\s*\$?([\d,]+\.\d{2})/i);
+    const taxInline = txt.match(/(?:Estimated Tax|Sales Tax|\bTAX)\s*:?\s*\$?([\d,]+\.\d{2})/i);
     if (taxInline) tax = parseFloat(taxInline[1].replace(/,/g, ''));
     else {
       const taxIdx = lines.findIndex(l => /^(?:Estimated Tax|Sales Tax|TAX):?$/i.test(l));
@@ -927,30 +1250,49 @@
       }
     }
 
-    const savings = parseFloat(((txt.match(/Instant Savings\s*:?\s*-?\$?([\d,.]+)/i) || [])[1] || savCalc).toString().replace(/,/g,''));
-    const orderId = (txt.match(/Order Number\s*:?\s*(\d{6,14})/i) || [])[1] || fn.replace(/\.pdf$/i,'');
+    let total = 0;
+    const totInline = txt.match(/(?:\*{4}\s*TOTAL|\bOrder Total|\bGrand Total|(?:^|\n)\s*TOTAL)\s*:?\s*\$?([\d,]+\.\d{2})/im);
+    if (totInline) total = parseFloat(totInline[1].replace(/,/g, ''));
+    else {
+      const totIdx = lines.findIndex(l => /^(?:\*{4}\s*)?(?:TOTAL|Order Total|Grand Total):?$/i.test(l));
+      if (totIdx >= 0 && lines[totIdx + 1]) {
+        const pm = lines[totIdx + 1].match(/^\$?([\d,]+\.\d{2})$/);
+        if (pm) total = parseFloat(pm[1].replace(/,/g, ''));
+      }
+    }
+
+    if (!total && subtotal > 0) total = +(subtotal + tax).toFixed(2);
+    if (!total) total = +(items.reduce((s, i) => s + i.total, 0) + tax).toFixed(2);
+    if (!subtotal) subtotal = +(total - tax).toFixed(2);
+
+    const savExplicit = txt.match(/Instant Savings\s*:?\s*-?\$?([\d,.]+)/i);
+    const savings = savExplicit ? Math.max(parseFloat(savExplicit[1].replace(/,/g, '')), +savCalc.toFixed(2)) : +savCalc.toFixed(2);
+    const orderId = (txt.match(/Order Number\s*:?\s*(\d{6,14})/i) || txt.match(/\b(\d{18,22})\b/) || [])[1] || fn.replace(/\.pdf$/i, '');
 
     if (!items.length && total > 0) {
       const cleanName = fn.replace(/\.pdf$/i, '').replace(/^20\d{2}-\d{2}-\d{2}[-\s]*/i, '').trim();
       items.push({ desc: cleanName || 'Costco Purchase', sku: '', qtyLabel: 'Qty 1', unitPrice: +(total - tax).toFixed(2), total: +(total - tax).toFixed(2), discount: 0, category: catItem(cleanName, 'Costco') });
     }
-    return { id: fn, filename: fn, store: 'Costco', date, orderId, location, payment, subtotal, savings, tax, total, items };
+    return { id: fn, filename: fn, store: 'Costco', date, orderId, location, payment, subtotal, savings, tax, total, items, rawText: txt.slice(0, 8000) };
   }
 
   function parseAmazon(fn, txt) {
     const date = parseDate(fn, txt);
-    const orderId = (txt.match(/Order #\s*([A-Z0-9]{3}-\d{7}-\d{7})/i) || fn.match(/([A-Z0-9]{3}-\d{7}-\d{7})/i) || [])[1] || fn.replace(/\.pdf$/i,'');
-    const l4 = (txt.match(/(?:Visa|Mastercard|Amex|Discover|Card|\*{4})\s*(\d{4})/i) || [])[1];
-    const payment = l4 ? `Card ending in ${l4}` : (/Amazon Gift Card/i.test(txt) ? 'Amazon Gift Card' : 'Amazon Card');
+    const orderId = (txt.match(/Order #\s*([A-Z0-9]{3}-\d{7}-\d{7})/i) || fn.match(/([A-Z0-9]{3}-\d{7}-\d{7})/i) || [])[1] || fn.replace(/\.pdf$/i, '');
 
-    const lines = txt.split('\n').map(l => l.trim()).filter(Boolean);
+    const l4 = (txt.match(/(?:[•*]{2,4}|ending in|Chase|Visa|Mastercard|Amex|Discover|Card|cashRewards|Unlimited|Prime|Slate)\s*[•*]*\s*(\d{4})\b/i) || [])[1];
+    const hasGC = /Gift Card Amount:|Amazon Gift Card/i.test(txt);
+    const payment = l4 ? (hasGC ? `Card ending in ${l4} + Gift Card` : `Card ending in ${l4}`) : (hasGC ? 'Amazon Gift Card' : 'Amazon Card');
+
+    const lines = repairLines(txt);
+
     function nextDollarAfter(regex) {
       for (let i = 0; i < lines.length; i++) {
-        const inline = lines[i].match(new RegExp(regex.source + '\\s*\\$([\\d,]+\\.\\d{2})', 'i'));
+        const inline = lines[i].match(new RegExp(regex.source + '\\s*-?\\$([\\d,]+\\.\\d{2})', 'i'));
         if (inline) return parseFloat(inline[1].replace(/,/g, ''));
         if (regex.test(lines[i])) {
           for (let j = i + 1; j <= Math.min(i + 2, lines.length - 1); j++) {
-            const m = lines[j].match(/^\$([\d,]+\.\d{2})$/);
+            const m = lines[j].match(/^-?\$([\d,]+\.\d{2})$/);
             if (m) return parseFloat(m[1].replace(/,/g, ''));
           }
         }
@@ -960,35 +1302,38 @@
 
     const subtotalVal = nextDollarAfter(/^Item\(s\) Subtotal:/);
     const taxVal = nextDollarAfter(/^Estimated tax to be collected:/) ?? nextDollarAfter(/^Tax:/) ?? 0;
-    let totalVal = nextDollarAfter(/^Grand Total:/) ?? nextDollarAfter(/^Total for this Order:/) ?? 0;
+    let totalVal = nextDollarAfter(/^Grand Total:/) ?? nextDollarAfter(/^Total for this Order:/) ?? nextDollarAfter(/^Order Total:/) ?? nextDollarAfter(/^Total:/) ?? 0;
 
-    // Parse Subscribe & Save / coupon discounts on separate lines
+    // Sum real merchandise discounts/credits (excluding Free Shipping which offsets Shipping & Handling)
     let savings = 0;
     for (let i = 0; i < lines.length; i++) {
-      if (/^(?:Subscribe & Save|Your Coupon Savings|Promotion Applied|Multibuy Discount):/i.test(lines[i])) {
-        const m = (lines[i] + ' ' + (lines[i+1] || '')).match(/-\$([\d,]+\.\d{2})/);
+      if (/^(?:Subscribe & Save|Your Coupon Savings|Promotion Applied|Multibuy Discount|Fire TV Trade-In|Trade-In|Gift Card Amount|Rewards Points|Courtesy Credit|Prime Savings|Lightning Deal):/i.test(lines[i])) {
+        const m = (lines[i] + ' ' + (lines[i + 1] || '')).match(/-\$([\d,]+\.\d{2})/);
         if (m) savings += parseFloat(m[1].replace(/,/g, ''));
       }
     }
 
-    // Parse items: title lines appear right above "Sold by:" and prices appear right after "Sold by:" / "Supplied by:"
     const items = [];
     for (let i = 0; i < lines.length; i++) {
       if (/^Sold by:/i.test(lines[i])) {
         const titleParts = [];
         for (let k = i - 1; k >= 0; k--) {
-          if (/^(?:Grand Total:|Estimated tax|Total before tax|Subscribe & Save|Shipping & Handling|Item\(s\) Subtotal:|Order Summary|Payment method|United States|Auto-delivered|Return window|Qty:|Condition:)/i.test(lines[k])) break;
-          if (/^\$[\d,]+\.\d{2}$/.test(lines[k])) break;
+          if (/^(?:Grand Total:|Estimated tax|Total before tax|Total for this Order|Subscribe & Save|Shipping & Handling|Free Shipping|Fire TV Trade-In|Trade-In|Gift Card Amount|Item\(s\) Subtotal:|Order Summary|Payment method|United States|Auto-delivered|Return window|Return or replace|Qty:|Condition:|Delivered\b|Arriving\b|Shipped\b|Your package was\b|Handed directly\b|Supplied by:|Sold by:)/i.test(lines[k])) break;
+          if (/^-?\$[\d,]+\.\d{2}$/.test(lines[k])) break;
           titleParts.unshift(lines[k]);
         }
-        const desc = titleParts.join(' ').trim();
+        let desc = titleParts.join(' ').trim();
+        let qtyLabel = 'Qty 1';
+        const qPref = desc.match(/^(\d+)\s+of:\s*(.+)$/i);
+        if (qPref) { qtyLabel = `Qty ${qPref[1]}`; desc = qPref[2].trim(); }
+
         let price = 0;
-        for (let j = i + 1; j <= Math.min(i + 5, lines.length - 1); j++) {
+        for (let j = i + 1; j <= Math.min(i + 6, lines.length - 1); j++) {
           const pm = lines[j].match(/^\$([\d,]+\.\d{2})$/);
           if (pm) { price = parseFloat(pm[1].replace(/,/g, '')); break; }
         }
         if (desc) {
-          items.push({ desc, sku: '', qtyLabel: 'Qty 1', unitPrice: price, total: price, discount: 0, category: catItem(desc, 'Amazon') });
+          items.push({ desc, sku: '', qtyLabel, unitPrice: price, total: price, discount: 0, category: catItem(desc, 'Amazon') });
         }
       }
     }
@@ -997,37 +1342,255 @@
     if (!items.length && totalVal > 0) {
       items.push({ desc: `Amazon Order ${orderId}`, sku: '', qtyLabel: 'Qty 1', unitPrice: +(totalVal - taxVal).toFixed(2), total: +(totalVal - taxVal).toFixed(2), discount: 0, category: 'Other' });
     }
-    return { id: fn, filename: fn, store: 'Amazon', date, orderId, location: 'Amazon.com', payment, subtotal: subtotalVal ?? totalVal, savings: +savings.toFixed(2), tax: taxVal, total: totalVal, items };
+    return { id: fn, filename: fn, store: 'Amazon', date, orderId, location: 'Amazon.com', payment, subtotal: subtotalVal ?? totalVal, savings: +savings.toFixed(2), tax: taxVal, total: totalVal, items, rawText: txt.slice(0, 8000) };
+  }
+
+  function parseHomeDepot(fn, txt) {
+    const date = parseDate(fn, txt);
+    const orderId = (txt.match(/Order #:\s*([A-Z0-9-]+)/i) || fn.match(/([A-Z]{2}\d{6,12})/) || [])[1] || fn.replace(/\.pdf$/i, '');
+    const isOnline = /Order origin:\s*Online/i.test(txt) || /Online/i.test(fn);
+    const storeNum = (txt.match(/Store\s*#?\s*(\d{4})/i) || fn.match(/In-store\s*(\d{4})/i) || [])[1];
+    const location = isOnline ? 'HomeDepot.com' : (storeNum ? `Home Depot #${storeNum}` : 'Home Depot');
+    const l4 = (txt.match(/(?:Payment:\s*)?(?:Visa|Mastercard|Amex|Discover|Card|ending in|\*{4})\s*(?:ending\s*)?(\d{4})/i) || [])[1];
+    const payment = l4 ? `Card ending in ${l4}` : 'Card';
+
+    const lines = repairLines(txt);
+    const items = [];
+
+    const itemsStart = lines.findIndex(l => /^Items$/i.test(l));
+    const totalsStart = lines.findIndex((l, idx) => idx > itemsStart && /^Totals$/i.test(l));
+    if (itemsStart >= 0 && totalsStart > itemsStart) {
+      const sec = lines.slice(itemsStart + 1, totalsStart);
+      let curDesc = '', curQty = 'Qty 1', origTotal = 0, netTotal = 0, unitPrice = 0;
+      const flushItem = () => {
+        if (!curDesc) return;
+        const finalTotal = netTotal || origTotal;
+        const disc = origTotal > finalTotal ? +(origTotal - finalTotal).toFixed(2) : 0;
+        const displayOrig = origTotal > finalTotal ? origTotal : (unitPrice || finalTotal);
+        items.push({
+          desc: curDesc,
+          sku: '',
+          qtyLabel: curQty,
+          unitPrice: displayOrig,
+          total: finalTotal,
+          discount: disc,
+          category: catItem(curDesc, 'HomeDepot')
+        });
+        curDesc = ''; curQty = 'Qty 1'; origTotal = 0; netTotal = 0; unitPrice = 0;
+      };
+
+      for (let i = 0; i < sec.length; i++) {
+        const l = sec[i];
+        const qm = l.match(/^Qty\s+(\d+)\s*x\s*\$([\d,]+\.\d{2})\s*each/i);
+        if (qm) {
+          curQty = `Qty ${qm[1]} @ $${qm[2]}`;
+          unitPrice = parseFloat(qm[2].replace(/,/g, ''));
+          continue;
+        }
+        const om = l.match(/^Original price.*?\$([\d,]+\.\d{2})$/i);
+        if (om) { origTotal = parseFloat(om[1].replace(/,/g, '')); continue; }
+        const nm = l.match(/^Item net.*?\$([\d,]+\.\d{2})$/i);
+        if (nm) { netTotal = parseFloat(nm[1].replace(/,/g, '')); flushItem(); continue; }
+
+        // In-store quantity-only line under an item title: "2 x $8.68  $17.36" or "2 x $8.68"
+        const qtyOnlyLine = l.match(/^(\d+)\s*x\s*\$([\d,]+\.\d{2})(?:\s+\$([\d,]+\.\d{2}))?$/i);
+        if (qtyOnlyLine && curDesc) {
+          const q = parseInt(qtyOnlyLine[1], 10);
+          const u = parseFloat(qtyOnlyLine[2].replace(/,/g, ''));
+          curQty = `Qty ${q} @ $${qtyOnlyLine[2]}`;
+          unitPrice = u;
+          netTotal = qtyOnlyLine[3] ? parseFloat(qtyOnlyLine[3].replace(/,/g, '')) : +(q * u).toFixed(2);
+          flushItem();
+          continue;
+        }
+
+        // Single-line item + qty + price
+        const inlineQtyPrice = l.match(/^(.+?)\s+(\d+)\s*x\s*\$([\d,]+\.\d{2})(?:\s+\$([\d,]+\.\d{2}))?$/i);
+        if (inlineQtyPrice) {
+          flushItem();
+          const q = parseInt(inlineQtyPrice[2], 10);
+          const u = parseFloat(inlineQtyPrice[3].replace(/,/g, ''));
+          const t = inlineQtyPrice[4] ? parseFloat(inlineQtyPrice[4].replace(/,/g, '')) : +(q * u).toFixed(2);
+          items.push({ desc: inlineQtyPrice[1].trim(), sku: '', qtyLabel: `Qty ${q} @ $${inlineQtyPrice[3]}`, unitPrice: u, total: t, discount: 0, category: catItem(inlineQtyPrice[1], 'HomeDepot') });
+          continue;
+        }
+        if (/^\$[\d,]+\.\d{2}$/.test(l)) {
+          if (curDesc && !netTotal) { netTotal = parseFloat(l.slice(1).replace(/,/g, '')); flushItem(); }
+          continue;
+        }
+        if (curDesc && (origTotal > 0 || netTotal > 0)) flushItem();
+        curDesc = curDesc ? `${curDesc} ${l}` : l;
+      }
+      flushItem();
+    }
+
+    if (!items.length) {
+      for (const line of lines) {
+        if (/subtotal|sales tax|tax|total|savings|delivery|visa|mastercard|amex|discover|payment|balance|order|ship to|status|reconstructed|original price|item net/i.test(line)) continue;
+        const m = line.match(/^(.{4,75}?)\s+\$?([\d,]+\.\d{2})$/);
+        if (m && !/^\d+\s*x\s*\$/i.test(m[1])) {
+          const p = parseFloat(m[2].replace(/,/g, ''));
+          if (p > 0) items.push({ desc: m[1].trim(), sku: '', qtyLabel: 'Qty 1', unitPrice: p, total: p, discount: 0, category: catItem(m[1], 'HomeDepot') });
+        }
+      }
+    }
+
+    let subtotal = 0, savings = 0, tax = 0, total = 0;
+    const subM = txt.match(/\bSubtotal\s*:?\s*\$?([\d,]+\.\d{2})/i);
+    if (subM) subtotal = parseFloat(subM[1].replace(/,/g, ''));
+    const savM = txt.match(/\bSavings\s*:?\s*-?\$?([\d,]+\.\d{2})/i);
+    if (savM) savings = parseFloat(savM[1].replace(/,/g, ''));
+    const taxM = txt.match(/\b(?:Sales tax|Tax)\s*:?\s*\$?([\d,]+\.\d{2})/i);
+    if (taxM) tax = parseFloat(taxM[1].replace(/,/g, ''));
+    const totM = txt.match(/(?:^|\n)\s*Total\s*:?\s*\$?([\d,]+\.\d{2})/im);
+    if (totM) total = parseFloat(totM[1].replace(/,/g, ''));
+
+    if (!total) total = +(items.reduce((s, i) => s + i.total, 0) + tax).toFixed(2);
+    if (!subtotal) subtotal = +(total - tax + savings).toFixed(2);
+    if (!savings && subtotal > (total - tax + 0.02)) savings = +(subtotal - (total - tax)).toFixed(2);
+
+    if (!items.length && total > 0) {
+      const cleanName = fn.replace(/\.pdf$/i, '').replace(/^20\d{2}-\d{2}-\d{2}[-\s]*/i, '').trim();
+      items.push({ desc: cleanName || 'Home Depot Purchase', sku: '', qtyLabel: 'Qty 1', unitPrice: +(total - tax).toFixed(2), total: +(total - tax).toFixed(2), discount: 0, category: 'Home Improvement' });
+    }
+    return { id: fn, filename: fn, store: 'HomeDepot', date, orderId, location, payment, subtotal, savings, tax, total, items, rawText: txt.slice(0, 8000) };
+  }
+
+  function parseLowes(fn, txt) {
+    const date = parseDate(fn, txt);
+    const orderId = (txt.match(/(?:Transaction #|Order #)\s*:?\s*([A-Z0-9-]+)/i) || fn.match(/In-store\s+(\d+)/i) || [])[1] || fn.replace(/\.pdf$/i, '');
+    const storeLine = (txt.match(/^Store\s+(.+)$/im) || [])[1]?.trim();
+    const isOnline = /Type\s+Online/i.test(txt) || /Online/i.test(fn);
+    const location = storeLine ? storeLine.split(',')[0].trim() : (isOnline ? 'Lowes.com' : "Lowe's");
+    const l4 = (txt.match(/(?:VISA|Mastercard|Amex|Discover|Card|ending)\s*(?:ending\s*(?:in\s*)?)?(\d{4})\b/i) || [])[1];
+    const payment = l4 ? `Card ending in ${l4}` : 'Card';
+
+    const lines = repairLines(txt);
+    const items = [];
+    let calcSavings = 0;
+
+    const hdrIdx = lines.findIndex(l => /^Item\b.*(?:Qty|Amount)/i.test(l));
+    const subIdx = lines.findIndex((l, idx) => idx > hdrIdx && /^Subtotal\b/i.test(l));
+
+    if (hdrIdx >= 0 && subIdx > hdrIdx) {
+      const sec = lines.slice(hdrIdx + 1, subIdx);
+      let cur = null;
+      const flush = () => {
+        if (!cur) return;
+        cur.desc = cur.descParts.join(' ').replace(/\s+/g, ' ').trim();
+        delete cur.descParts;
+        if (cur.desc) items.push(cur);
+        cur = null;
+      };
+
+      for (const l of sec) {
+        if (/^Item\s*#/i.test(l) || /^Model\s*#/i.test(l)) {
+          if (cur) {
+            const skuM = l.match(/Item\s*#\s*([A-Z0-9-]+)/i);
+            if (skuM) cur.sku = skuM[1];
+            const discM = l.match(/Discount\s*-?\$?([\d,]+\.\d{2})/i);
+            if (discM) {
+              const d = parseFloat(discM[1].replace(/,/g, ''));
+              if (!cur.discount) {
+                cur.discount = d;
+                if (cur.unitPrice <= cur.total) cur.unitPrice = +(cur.total + d).toFixed(2);
+              }
+            }
+          }
+          continue;
+        }
+
+        const rowM = l.match(/^(.*?)\b(\d+)\s*x\s*\$([\d,]+\.\d{2})(?:\s+\$([\d,]+\.\d{2}))?\s+\$([\d,]+\.\d{2})$/i);
+        if (rowM) {
+          flush();
+          const titlePart = rowM[1].trim();
+          const qty = parseInt(rowM[2], 10);
+          const unit = parseFloat(rowM[3].replace(/,/g, ''));
+          const beforeDisc = rowM[4] ? parseFloat(rowM[4].replace(/,/g, '')) : 0;
+          const amount = parseFloat(rowM[5].replace(/,/g, ''));
+          const disc = beforeDisc > amount ? +(beforeDisc - amount).toFixed(2) : 0;
+          cur = {
+            descParts: titlePart ? [titlePart] : [],
+            sku: '',
+            qtyLabel: `Qty ${qty} @ $${rowM[3]}`,
+            unitPrice: beforeDisc > amount ? beforeDisc : unit,
+            total: amount,
+            discount: disc,
+            category: catItem(titlePart, 'Lowes')
+          };
+          continue;
+        }
+
+        if (cur) {
+          cur.descParts.push(l);
+          cur.category = catItem(cur.descParts.join(' '), 'Lowes');
+        }
+      }
+      flush();
+    }
+
+    for (const it of items) calcSavings += (it.discount || 0);
+
+    let subtotal = 0, tax = 0, total = 0;
+    const subM = txt.match(/\bSubtotal\s*:?\s*\$?([\d,]+\.\d{2})/i);
+    if (subM) subtotal = parseFloat(subM[1].replace(/,/g, ''));
+    const taxM = txt.match(/\b(?:Sales Tax|Tax)\s*:?\s*\$?([\d,]+\.\d{2})/i);
+    if (taxM) tax = parseFloat(taxM[1].replace(/,/g, ''));
+    const totM = txt.match(/(?:TOTAL BILLED|Grand Total|Order Total|(?:^|\n)\s*TOTAL)\s*:?\s*\$?([\d,]+\.\d{2})/im);
+    if (totM) total = parseFloat(totM[1].replace(/,/g, ''));
+
+    if (!total) total = +(items.reduce((s, i) => s + i.total, 0) + tax).toFixed(2);
+    if (!subtotal) subtotal = +(total - tax).toFixed(2);
+    const savM = txt.match(/\b(?:Total Savings|Savings)\s*:?\s*-?\$?([\d,]+\.\d{2})/i);
+    const savings = savM ? parseFloat(savM[1].replace(/,/g, '')) : +calcSavings.toFixed(2);
+
+    if (!items.length && total > 0) {
+      const cleanName = fn.replace(/\.pdf$/i, '').replace(/^20\d{2}-\d{2}-\d{2}[-\s]*/i, '').trim();
+      items.push({ desc: cleanName || "Lowe's Purchase", sku: '', qtyLabel: 'Qty 1', unitPrice: +(total - tax).toFixed(2), total: +(total - tax).toFixed(2), discount: 0, category: 'Home Improvement' });
+    }
+    return { id: fn, filename: fn, store: 'Lowes', date, orderId, location, payment, subtotal, savings, tax, total, items, rawText: txt.slice(0, 8000) };
   }
 
   function parseGeneric(fn, txt, store) {
     const date = parseDate(fn, txt);
-    const lines = txt.split('\n').map(l=>l.trim()).filter(Boolean);
-    let total = parseFloat(((txt.match(/(?:Grand Total|TOTAL|Amount Charged|Order Total|Amount Paid)\s*:?\s*\$?([\d,]+\.\d{2})/i) || [])[1] || '0').replace(/,/g,''));
+    const lines = repairLines(txt);
+    let total = parseFloat(((txt.match(/(?:TOTAL BILLED|Grand Total|Order Total|Amount Charged|Amount Paid|(?:^|\n)\s*TOTAL)\s*:?\s*\$?([\d,]+\.\d{2})/im) || [])[1] || '0').replace(/,/g, ''));
     if (!total) {
-      const idx = lines.findIndex(l => /^(?:Grand Total|TOTAL|Amount Charged|Order Total|Amount Paid):?$/i.test(l));
-      if (idx >= 0 && lines[idx+1]) {
-        const pm = lines[idx+1].match(/^\$?([\d,]+\.\d{2})$/);
+      const idx = lines.findIndex(l => /^(?:TOTAL BILLED|Grand Total|TOTAL|Amount Charged|Order Total|Amount Paid):?$/i.test(l));
+      if (idx >= 0 && lines[idx + 1]) {
+        const pm = lines[idx + 1].match(/^\$?([\d,]+\.\d{2})$/);
         if (pm) total = parseFloat(pm[1].replace(/,/g, ''));
       }
     }
-    const tax = parseFloat(((txt.match(/(?:Sales Tax|TAX|Estimated Tax)\s*:?\s*\$?([\d,]+\.\d{2})/i) || [])[1] || '0').replace(/,/g,''));
+    const tax = parseFloat(((txt.match(/(?:Sales Tax|Estimated Tax|\bTAX)\s*:?\s*\$?([\d,]+\.\d{2})/i) || [])[1] || '0').replace(/,/g, ''));
+    const subM = txt.match(/\bSubtotal\s*:?\s*\$?([\d,]+\.\d{2})/i);
+    const subtotal = subM ? parseFloat(subM[1].replace(/,/g, '')) : +(total - tax).toFixed(2);
     const l4 = (txt.match(/(?:Visa|Mastercard|Amex|Discover|Card|ending in|\*{4})\s*(\d{4})/i) || [])[1];
     const payment = l4 ? `Card ending in ${l4}` : 'Card';
     const items = [];
     for (const line of lines) {
-      if (/subtotal|tax|total|change|approved|visa|mastercard|amex|discover|payment|balance|savings/i.test(line)) continue;
-      const m = line.match(/^(.{4,65}?)\s+\$?([\d,]+\.\d{2})$/);
+      if (/subtotal|tax|total|change|approved|visa|mastercard|amex|discover|payment|balance|savings|original price|item net|delivery/i.test(line)) continue;
+      const m = line.match(/^(.{4,70}?)\s+\$?([\d,]+\.\d{2})$/);
       if (m) {
-        const p = parseFloat(m[2].replace(/,/g,''));
-        if (p > 0 && p <= total) items.push({ desc: m[1].trim(), sku: '', qtyLabel: 'Qty 1', unitPrice: p, total: p, discount: 0, category: catItem(m[1], store) });
+        const p = parseFloat(m[2].replace(/,/g, ''));
+        if (p > 0 && p <= (total || p)) items.push({ desc: m[1].trim(), sku: '', qtyLabel: 'Qty 1', unitPrice: p, total: p, discount: 0, category: catItem(m[1], store) });
       }
     }
     if (!items.length && total > 0) {
       const cleanName = fn.replace(/\.pdf$/i, '').replace(/^20\d{2}-\d{2}-\d{2}[-\s]*/i, '').trim();
-      items.push({ desc: cleanName || `${storeLabel(store)} Purchase`, sku: '', qtyLabel: 'Qty 1', unitPrice: +(total-tax).toFixed(2), total: +(total-tax).toFixed(2), discount: 0, category: catItem(cleanName || fn, store) });
+      items.push({ desc: cleanName || `${storeLabel(store)} Purchase`, sku: '', qtyLabel: 'Qty 1', unitPrice: +(total - tax).toFixed(2), total: +(total - tax).toFixed(2), discount: 0, category: catItem(cleanName || fn, store) });
     }
-    return { id: fn, filename: fn, store, date, orderId: fn.replace(/\.pdf$/i,''), location: storeLabel(store), payment, subtotal: +(total-tax).toFixed(2), savings: 0, tax, total, items };
+    return { id: fn, filename: fn, store, date, orderId: fn.replace(/\.pdf$/i, ''), location: storeLabel(store), payment, subtotal, savings: 0, tax, total, items, rawText: txt.slice(0, 8000) };
+  }
+
+  function parseReceipt(fn, txt) {
+    const st = detectStore(fn, txt);
+    if (st === 'Sams') return parseSams(fn, txt);
+    if (st === 'Costco') return parseCostco(fn, txt);
+    if (st === 'Amazon') return parseAmazon(fn, txt);
+    if (st === 'HomeDepot') return parseHomeDepot(fn, txt);
+    if (st === 'Lowes') return parseLowes(fn, txt);
+    return parseGeneric(fn, txt, st);
   }
 
   async function extractPdf(file) {
@@ -1069,9 +1632,12 @@
   async function handleFiles(fileList) {
     const pdfs = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.pdf'));
     if (!pdfs.length) return alert('No PDF files found.');
-    const ids = new Set(receipts.map(r => r.id));
-    const fps = new Set(receipts.map(r => `${r.store}|${r.date}|${(Number(r.total)||0).toFixed(2)}`));
-    const fresh = pdfs.filter(f => !ids.has(f.name));
+    const overwrite = document.getElementById('overwriteChk')?.checked;
+    const isRealOrderId = r => r.orderId && r.orderId !== (r.filename || r.id).replace(/\.pdf$/i, '');
+    const ids = overwrite ? new Set() : new Set(receipts.map(r => r.id));
+    const seenOrders = overwrite ? new Set() : new Set(receipts.filter(isRealOrderId).map(r => `${r.store}|${r.orderId}`));
+    const fps = overwrite ? new Map() : new Map(receipts.map(r => [`${r.store}|${r.date}|${(Number(r.total)||0).toFixed(2)}`, isRealOrderId(r) ? r.orderId : '']));
+    const fresh = overwrite ? pdfs : pdfs.filter(f => !ids.has(f.name));
 
     const pw = document.getElementById('progWrap'), pt = document.getElementById('progText'), pp = document.getElementById('progPct'), pf = document.getElementById('progFill');
     pw.style.display = 'block';
@@ -1079,48 +1645,55 @@
 
     let batch = [], added = 0, skipped = pdfs.length - fresh.length;
     for (let i = 0; i < fresh.length; i++) {
-      const f = fresh[i], pct = Math.round(((i+1)/fresh.length)*100);
-      pt.textContent = `Scanning ${i+1} of ${fresh.length}: ${f.name}`; pp.textContent = `${pct}%`; pf.style.width = `${pct}%`;
+      const f = fresh[i], pct = Math.round(((i + 1) / fresh.length) * 100);
+      pt.textContent = `Scanning ${i + 1} of ${fresh.length}: ${f.name}`; pp.textContent = `${pct}%`; pf.style.width = `${pct}%`;
       try {
         const txt = await extractPdf(f);
-        const st = detectStore(f.name, txt);
-        const rec = st === 'Sams' ? parseSams(f.name, txt) : st === 'Costco' ? parseCostco(f.name, txt) : st === 'Amazon' ? parseAmazon(f.name, txt) : parseGeneric(f.name, txt, st);
-        const fp = `${rec.store}|${rec.date}|${(Number(rec.total)||0).toFixed(2)}`;
-        if (fps.has(fp)) { skipped++; continue; }
-        fps.add(fp); batch.push(rec); added++;
+        const rec = parseReceipt(f.name, txt);
+        const hasRealId = isRealOrderId(rec);
+        const ordKey = `${rec.store}|${rec.orderId}`;
+        const fp = `${rec.store}|${rec.date}|${(Number(rec.total) || 0).toFixed(2)}`;
+        if (!overwrite) {
+          if (hasRealId && seenOrders.has(ordKey)) { skipped++; continue; }
+          if (fps.has(fp)) {
+            const existingOrderId = fps.get(fp);
+            // Only skip on store|date|total if they don't have two different real order numbers
+            if (!hasRealId || !existingOrderId || existingOrderId === rec.orderId) { skipped++; continue; }
+          }
+        }
+        if (hasRealId) seenOrders.add(ordKey);
+        if (!fps.has(fp)) fps.set(fp, hasRealId ? rec.orderId : '');
+        batch.push(rec); added++;
       } catch (e) { console.error(f.name, e); }
       if (batch.length >= 40) {
         await dbPutMany(batch.splice(0, batch.length));
-        await new Promise(r => setTimeout(r, 25));
+        await new Promise(r => setTimeout(r, (i + 1) % 240 === 0 ? 120 : 25));
       } else if (i % 10 === 0) {
         await new Promise(r => setTimeout(r, 0));
       }
     }
     if (batch.length) await dbPutMany(batch);
     receipts = await dbGetAll();
-    pt.textContent = `Done! Added ${added} receipts (${skipped} duplicates skipped).`;
+    pt.textContent = `Done! Added ${added.toLocaleString()} receipts (${skipped.toLocaleString()} duplicates skipped).`;
     refreshAll();
   }
 
   async function loadSampleData() {
     const samples = [
-      { id: '2026-11-26-Amazon-114.pdf', filename: '2026-11-26-Amazon-114.pdf', store: 'Amazon', date: '2026-11-26', orderId: '114-9823410-1122334', location: 'Amazon.com', payment: 'Card ending in 1059', subtotal: 44.99, savings: 0, tax: 3.71, total: 48.70, items: [
-        { desc: 'Amazon Fire TV Stick 4K Max (newest model), streaming device, with AI-powered Fire TV Search, supports Wi-Fi 6E, free & live TV without cable or satellite, find shows faster with Alexa+', sku: '', qtyLabel: 'Qty 1', unitPrice: 44.99, total: 44.99, discount: 0, category: 'Electronics & Tech' }
+      { id: '2026-11-26-Amazon-113.pdf', filename: '2026-11-26-Amazon-113.pdf', store: 'Amazon', date: '2026-11-26', orderId: '113-9802930-3852241', location: 'Amazon.com', payment: 'Card ending in 1059', subtotal: 44.99, savings: 0, tax: 3.71, total: 48.70, items: [
+        { desc: 'Amazon Fire TV Stick 4K Max (newest model), streaming device, with AI-powered Fire TV Search, supports Wi-Fi 6E, Alexa+', sku: '', qtyLabel: 'Qty 1', unitPrice: 44.99, total: 44.99, discount: 0, category: 'Electronics & Tech' }
       ]},
-      { id: '2026-11-25-Costco-Rx.pdf', filename: '2026-11-25-Costco-Rx.pdf', store: 'Costco', date: '2026-11-25', orderId: '2113300050092261125', location: 'WEBSTER #1330', payment: 'Card ending in 7293', subtotal: 30.00, savings: 0, tax: 0, total: 30.00, items: [
-        { desc: 'Pharmacy Prescription', sku: '920000', qtyLabel: 'Qty 1', unitPrice: 30.00, total: 30.00, discount: 0, category: 'Health & Personal Care' }
-      ]},
-      { id: '2026-11-22-Costco-Whse.pdf', filename: '2026-11-22-Costco-Whse.pdf', store: 'Costco', date: '2026-11-22', orderId: '2113300050092261122', location: 'WEBSTER #1330', payment: 'Card ending in 2707', subtotal: 131.19, savings: 5.50, tax: 2.15, total: 133.34, items: [
+      { id: '2026-11-22-Costco-Whse.pdf', filename: '2026-11-22-Costco-Whse.pdf', store: 'Costco', date: '2026-11-22', orderId: '21148700503432611221401', location: 'STAFFORD BUS CTR #1487', payment: 'Card ending in 2707', subtotal: 364.88, savings: 38.40, tax: 12.24, total: 377.12, items: [
         { desc: '40# WING', sku: '1906093', qtyLabel: 'Qty 1', unitPrice: 55.59, total: 55.59, discount: 0, category: 'Groceries & Meat' },
-        { desc: 'LAV GRAN CRE', sku: '375425', qtyLabel: 'Qty 1', unitPrice: 25.49, total: 19.99, discount: 5.50, category: 'Groceries & Meat' },
-        { desc: 'ANTHM HT HNY', sku: '2035643', qtyLabel: 'Qty 1', unitPrice: 14.97, total: 14.97, discount: 0, category: 'Groceries & Meat' },
-        { desc: "BRANCH'S CAN", sku: '1346367', qtyLabel: 'Qty 1', unitPrice: 13.99, total: 13.99, discount: 0, category: 'Groceries & Meat' },
-        { desc: 'RED GRAPES', sku: '5276', qtyLabel: 'Qty 1', unitPrice: 6.99, total: 6.99, discount: 0, category: 'Groceries & Meat' },
-        { desc: 'COD FILLET', sku: '47690', qtyLabel: 'Qty 1', unitPrice: 19.66, total: 19.66, discount: 0, category: 'Groceries & Meat' }
+        { desc: '36CT T SPOON', sku: '800111', qtyLabel: 'Qty 1', unitPrice: 7.99, total: 6.39, discount: 1.60, category: 'Household & Paper' },
+        { desc: 'TIDE OXIPODS', sku: '5247022', qtyLabel: 'Qty 1', unitPrice: 24.99, total: 19.99, discount: 5.00, category: 'Household & Paper' }
       ]},
-      { id: '2022-03-20-Sams-538680.pdf', filename: '2022-03-20-Sams-538680.pdf', store: 'Sams', date: '2022-03-20', orderId: 'TC 4237 8760 6531 7725 3868 0', location: "Friendswood Sam's Club", payment: 'Card ending in 9282', subtotal: 500.96, savings: 0, tax: 33.00, total: 533.96, items: [
-        { desc: 'Georges Farmers Market Boneless and Skinless Chicken Breasts', sku: '', qtyLabel: '5.42 lb @ $2.88/lb', unitPrice: 2.88, total: 15.61, discount: 0, category: 'Groceries & Meat' },
-        { desc: "Member's Mark 99% Pure Chlorine Tablets, 40 lbs", sku: '', qtyLabel: 'Qty 2 @ $199.98', unitPrice: 199.98, total: 399.96, discount: 0, category: 'Pool & Patio' }
+      { id: '2026-11-06-Sams-Digital.pdf', filename: '2026-11-06-Sams-Digital.pdf', store: 'Sams', date: '2026-11-06', orderId: 'Order 8000-0009-2458-882', location: "Sam's Club Digital", payment: 'Card ending 2707', subtotal: 229.90, savings: 0, tax: 0, total: 229.90, items: [
+        { desc: 'Bath & Body Works $50 Email Delivery Gift Card', sku: '', qtyLabel: 'Qty 2 @ $39.98', unitPrice: 79.96, total: 79.96, discount: 0, category: 'Gifts & Seasonal' },
+        { desc: 'Topgolf $75 Email Delivery Gift Card', sku: '', qtyLabel: 'Qty 3 @ $49.98', unitPrice: 149.94, total: 149.94, discount: 0, category: 'Gifts & Seasonal' }
+      ]},
+      { id: '2026-10-18-Lowes-461003508.pdf', filename: '2026-10-18-Lowes-461003508.pdf', store: 'Lowes', date: '2026-10-18', orderId: '461003508', location: "Baybrook Lowe's", payment: 'Card ending in 2044', subtotal: 179.10, savings: 19.90, tax: 14.78, total: 193.88, items: [
+        { desc: 'POWER+ 56-volt 26-in Cordless Battery Hedge Trimmer, Battery and Charger Not Included', sku: '5260514', qtyLabel: 'Qty 1 @ $179.10', unitPrice: 199.00, total: 179.10, discount: 19.90, category: 'Home Improvement' }
       ]}
     ];
     await dbPutMany(samples);
@@ -1129,7 +1702,8 @@
     setView('search');
   }
 
-  // FIREBASE SYNC
+  /* ==================== FIREBASE SYNC ==================== */
+
   function setSyncUI(state, label) {
     document.getElementById('syncDot').className = 'dot' + (state === 'online' ? ' online' : state === 'syncing' ? ' syncing' : '');
     document.getElementById('syncChipText').textContent = state === 'online' ? 'Synced' : '+ Import / Sync';
@@ -1145,7 +1719,7 @@
       const cfg = JSON.parse(raw);
       if (!firebase.apps.length) firebase.initializeApp(cfg);
       fbDb = firebase.firestore();
-      if (firebase.auth) firebase.auth().signInAnonymously().catch(()=>{});
+      if (firebase.auth) firebase.auth().signInAnonymously().catch(() => {});
       setSyncUI('online', 'Cloud Synced');
       if (fbUnsub) fbUnsub();
       fbUnsub = fbDb.collection('goobs_receipts').doc(room).onSnapshot(snap => {
@@ -1172,53 +1746,97 @@
   async function syncMetaCloud() {
     if (!fbDb) return;
     const room = localStorage.getItem(LS_ROOM) || 'armbruster-receipts-vault';
-    setSyncUI('syncing', 'Syncing...');
-    await fbDb.collection('goobs_receipts').doc(room).set({ catOverrides: overrides, receiptNotes: notes, updatedAt: new Date().toISOString() }, { merge: true });
-    setSyncUI('online', 'Cloud Synced');
+    try {
+      setSyncUI('syncing', 'Syncing...');
+      await fbDb.collection('goobs_receipts').doc(room).set({ catOverrides: overrides, receiptNotes: notes, updatedAt: new Date().toISOString() }, { merge: true });
+      setSyncUI('online', 'Cloud Synced');
+    } catch (e) {
+      console.error('syncMetaCloud:', e);
+      setSyncUI('offline', 'Sync Error');
+      showToast('Cloud metadata sync failed');
+    }
   }
 
   async function pushAllCloud() {
-    if (!fbDb) return alert('Connect Firebase first.');
+    if (!fbDb) return showToast('Connect Firebase first.');
     const room = localStorage.getItem(LS_ROOM) || 'armbruster-receipts-vault';
-    setSyncUI('syncing', 'Uploading...');
-    await syncMetaCloud();
-    const col = fbDb.collection('goobs_receipts').doc(room).collection('items');
-    let b = fbDb.batch(), c = 0;
-    for (const r of receipts) {
-      b.set(col.doc(r.id.replace(/[\/.#$\[\]]/g, '_')), r);
-      if (++c % 400 === 0) { await b.commit(); b = fbDb.batch(); }
+    try {
+      setSyncUI('syncing', 'Uploading...');
+      await syncMetaCloud();
+      const col = fbDb.collection('goobs_receipts').doc(room).collection('items');
+      let b = fbDb.batch(), c = 0;
+      for (const r of receipts) {
+        const { rawText, ...cloudRec } = r;
+        b.set(col.doc(r.id.replace(/[\/.#$\[\]]/g, '_')), cloudRec);
+        if (++c % 400 === 0) {
+          await b.commit();
+          document.getElementById('fbMsg').textContent = `Uploading ${c.toLocaleString()} of ${receipts.length.toLocaleString()}...`;
+          b = fbDb.batch();
+        }
+      }
+      if (c % 400 !== 0) await b.commit();
+      document.getElementById('fbMsg').textContent = `Uploaded ${c.toLocaleString()} receipts to Firestore!`;
+      setSyncUI('online', 'Cloud Synced');
+      showToast(`Pushed ${c.toLocaleString()} receipts to cloud`);
+    } catch (e) {
+      console.error('pushAllCloud:', e);
+      document.getElementById('fbMsg').textContent = `Upload error: ${e.message || e}`;
+      setSyncUI('offline', 'Upload Failed');
+      showToast('Cloud upload failed — check connection');
     }
-    if (c % 400 !== 0) await b.commit();
-    document.getElementById('fbMsg').textContent = `Uploaded ${c} receipts to Firestore!`;
-    setSyncUI('online', 'Cloud Synced');
   }
 
   async function pullAllCloud() {
-    if (!fbDb) return alert('Connect Firebase first.');
+    if (!fbDb) return showToast('Connect Firebase first.');
     const room = localStorage.getItem(LS_ROOM) || 'armbruster-receipts-vault';
-    setSyncUI('syncing', 'Downloading...');
-    const snap = await fbDb.collection('goobs_receipts').doc(room).collection('items').get();
-    const pulled = []; snap.forEach(d => pulled.push(d.data()));
-    if (pulled.length) { await dbPutMany(pulled); receipts = await dbGetAll(); refreshAll(); }
-    document.getElementById('fbMsg').textContent = `Pulled ${pulled.length} receipts from Firestore!`;
-    setSyncUI('online', 'Cloud Synced');
+    try {
+      setSyncUI('syncing', 'Downloading...');
+      const snap = await fbDb.collection('goobs_receipts').doc(room).collection('items').get();
+      const pulled = []; snap.forEach(d => pulled.push(d.data()));
+      if (pulled.length) { await dbPutMany(pulled); receipts = await dbGetAll(); refreshAll(); }
+      document.getElementById('fbMsg').textContent = `Pulled ${pulled.length.toLocaleString()} receipts from Firestore!`;
+      setSyncUI('online', 'Cloud Synced');
+      showToast(`Pulled ${pulled.length.toLocaleString()} receipts from cloud`);
+    } catch (e) {
+      console.error('pullAllCloud:', e);
+      document.getElementById('fbMsg').textContent = `Download error: ${e.message || e}`;
+      setSyncUI('offline', 'Pull Failed');
+      showToast('Cloud download failed — check connection');
+    }
   }
 
-  // RENDERING
+  /* ==================== RENDERING ==================== */
+
   function buildPills() {
-    const base = ['Amazon', 'Costco', 'Sams'];
+    const counts = { ALL: receipts.length };
+    for (const r of receipts) counts[r.store || 'Other'] = (counts[r.store || 'Other'] || 0) + 1;
+    const base = ['Amazon', 'Costco', 'Sams', 'HomeDepot', 'Lowes'];
     const extra = [...new Set(receipts.map(r => r.store).filter(s => s && !base.includes(s)))].sort();
     const all = ['ALL', ...base, ...extra];
-    document.getElementById('storePills').innerHTML = all.map(s =>
-      `<button class="pill ${curStore === s ? 'active' : ''}" onclick="curStore='${s}';resetLimitsAndRender();buildPills();">${s === 'ALL' ? 'All' : storeLabel(s)}</button>`
-    ).join('');
+    document.getElementById('storePills').innerHTML = all.map(s => {
+      const cnt = counts[s] || 0;
+      const badge = cnt > 0 ? `<span class="pill-cnt">${cnt.toLocaleString()}</span>` : '';
+      return `<button class="pill ${curStore === s ? 'active' : ''}" onclick="curStore='${s}';resetLimitsAndRender();buildPills();">${s === 'ALL' ? 'All' : storeLabel(s)}${badge}</button>`;
+    }).join('');
   }
 
   function fillDropdowns() {
-    const years = [...new Set(receipts.map(r => (r.date||'').slice(0,4)).filter(Boolean))].sort().reverse();
-    const yEl = document.getElementById('yearSelect'), py = yEl.value;
-    yEl.innerHTML = `<option value="ALL">All Years</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
-    if (years.includes(py)) yEl.value = py;
+    const years = [...new Set(receipts.map(r => (r.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+    for (const id of ['yearSelect', 'spendYearSelect']) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const prev = el.value;
+      el.innerHTML = `<option value="ALL">All Years</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
+      if (years.includes(prev)) el.value = prev;
+    }
+
+    const stores = [...new Set(receipts.map(r => r.store).filter(Boolean))].sort();
+    const sEl = document.getElementById('spendStoreSelect');
+    if (sEl) {
+      const ps = sEl.value;
+      sEl.innerHTML = `<option value="ALL">All Stores</option>` + stores.map(s => `<option value="${s}">${storeLabel(s)}</option>`).join('');
+      if (stores.includes(ps)) sEl.value = ps;
+    }
 
     const cEl = document.getElementById('catSelect'), pc = cEl.value;
     cEl.innerHTML = `<option value="ALL">All Categories</option>` + CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
@@ -1241,6 +1859,15 @@
     if (curView === 'search') renderSearch();
     else if (curView === 'browse') renderBrowse();
     else if (curView === 'spending') renderSpending();
+    else if (curView === 'import') renderVaultHealth();
+  }
+
+  function updateStrip(itemCount, recCount, spend, sav) {
+    document.getElementById('summaryLine').innerHTML = `<strong>${itemCount.toLocaleString()}</strong> item${itemCount === 1 ? '' : 's'} across <strong>${recCount.toLocaleString()}</strong> receipt${recCount === 1 ? '' : 's'}`;
+    document.getElementById('stripSpend').textContent = fmtMoney(spend);
+    const sw = document.getElementById('stripSavWrap');
+    if (sav > 0) { sw.style.display = 'inline'; document.getElementById('stripSav').textContent = fmtMoney(sav); }
+    else sw.style.display = 'none';
   }
 
   function renderSearch() {
@@ -1250,60 +1877,74 @@
     const sort = document.getElementById('sortSelect').value;
 
     const recIds = new Set(), items = [];
+    let filteredSpend = 0, filteredSav = 0;
+
     for (const r of receipts) {
       if (curStore !== 'ALL' && r.store !== curStore) continue;
-      if (yr !== 'ALL' && !(r.date||'').startsWith(yr)) continue;
+      if (yr !== 'ALL' && !(r.date || '').startsWith(yr)) continue;
       for (const it of (r.items || [])) {
         const c = catItem(it.desc, r.store);
         if (cat !== 'ALL' && c !== cat) continue;
-        if (q && !`${it.desc} ${it.sku||''} ${r.store} ${storeLabel(r.store)} ${r.payment||''} ${r.orderId||''} ${c}`.toLowerCase().includes(q)) continue;
+        if (q && !`${it.desc} ${it.sku || ''} ${r.store} ${storeLabel(r.store)} ${r.payment || ''} ${r.orderId || ''} ${r.location || ''} ${c}`.toLowerCase().includes(q)) continue;
         recIds.add(r.id);
-        items.push({ rid: r.id, store: r.store, date: r.date, pay: r.payment || 'Card', desc: it.desc, sku: it.sku || '', total: it.total, unit: it.unitPrice || it.total, disc: it.discount || 0 });
+        filteredSpend += (Number(it.total) || 0);
+        filteredSav += (Number(it.discount) || 0);
+        items.push({ rid: r.id, store: r.store, date: r.date, pay: r.payment || 'Card', desc: it.desc, sku: it.sku || '', total: it.total, unit: it.unitPrice || it.total, disc: it.discount || 0, cat: c });
       }
     }
 
-    items.sort((a,b) => sort === 'date-desc' ? (b.date||'').localeCompare(a.date||'') : sort === 'date-asc' ? (a.date||'').localeCompare(b.date||'') : sort === 'price-desc' ? b.total - a.total : a.total - b.total);
-    document.getElementById('summaryLine').textContent = `${items.length.toLocaleString()} item${items.length===1?'':'s'} on ${recIds.size.toLocaleString()} receipt${recIds.size===1?'':'s'}`;
+    items.sort((a, b) => sort === 'date-desc' ? (b.date || '').localeCompare(a.date || '') : sort === 'date-asc' ? (a.date || '').localeCompare(b.date || '') : sort === 'price-desc' ? b.total - a.total : a.total - b.total);
+    updateStrip(items.length, recIds.size, filteredSpend, filteredSav);
 
     const pb = document.getElementById('priceBanner');
     if (q.length >= 3 && items.length > 1) {
-      const ps = items.map(x => x.unit).filter(p => p > 0);
-      pb.classList.add('show');
-      document.getElementById('pbTitle').textContent = `Price history for "${q}"`;
-      document.getElementById('pbSub').textContent = `${items.length} purchases · ${fmtMoney(items.reduce((s,x)=>s+x.total,0))} total`;
-      document.getElementById('pbStats').innerHTML = `Low: <strong style="color:var(--accent);">${fmtMoney(Math.min(...ps))}</strong> · High: <strong style="color:var(--danger);">${fmtMoney(Math.max(...ps))}</strong> · Avg: <strong>${fmtMoney(ps.reduce((a,b)=>a+b,0)/ps.length)}</strong>`;
+      const ps = items.map(x => x.total).filter(p => p > 0);
+      if (ps.length) {
+        pb.classList.add('show');
+        document.getElementById('pbTitle').textContent = `Price history for "${q}"`;
+        document.getElementById('pbSub').textContent = `${items.length} purchases · ${fmtMoney(filteredSpend)} total`;
+        document.getElementById('pbStats').innerHTML = `Low: <strong style="color:var(--accent);">${fmtMoney(Math.min(...ps))}</strong> · High: <strong style="color:var(--danger);">${fmtMoney(Math.max(...ps))}</strong> · Avg: <strong>${fmtMoney(ps.reduce((a, b) => a + b, 0) / ps.length)}</strong>`;
+      } else pb.classList.remove('show');
     } else pb.classList.remove('show');
 
     const grid = document.getElementById('itemsGrid');
     const slice = items.slice(0, itemsLimit);
     if (!slice.length) {
-      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:34px 20px;">
+      grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;padding:38px 20px;">
         <h3 style="margin:0 0 6px;">${receipts.length ? 'No matching items found' : 'No receipts indexed yet'}</h3>
-        <p style="margin:0 0 14px;color:var(--text-muted);font-size:0.9rem;">${receipts.length ? 'Try a different search term or store filter.' : 'Scan your Google Drive receipt folders or load sample purchases to preview.'}</p>
-        ${receipts.length ? `<button class="btn" onclick="clearSearch()">Clear Search</button>` : `<button class="btn btn-dark" onclick="setView('import')">Scan Receipt Folders</button> <button class="btn" onclick="loadSampleData()">Load Sample Data</button>`}
+        <p style="margin:0 0 16px;color:var(--text-muted);font-size:0.9rem;">${receipts.length ? 'Try a different search term or store filter.' : 'Scan your synced receipt folder or load sample purchases to preview.'}</p>
+        <div>${receipts.length ? `<button class="btn" onclick="clearSearch()">Clear Search</button>` : `<button class="btn btn-dark" onclick="setView('import')">Scan Receipt Folders</button> <button class="btn" onclick="loadSampleData()">Load Sample Data</button>`}</div>
       </div>`;
       document.getElementById('moreItemsBtn').style.display = 'none';
       return;
     }
 
-    grid.innerHTML = slice.map(it => `
+    grid.innerHTML = slice.map(it => {
+      const origPrice = it.disc > 0 ? +(it.total + it.disc).toFixed(2) : 0;
+      return `
       <article class="card">
         <div>
           <div class="card-top-meta">
-            <span class="store-badge st-${it.store}">${storeLabel(it.store)}</span>
-            <span>Purchased &middot; ${fmtDate(it.date)}</span>
+            <div class="meta-left">
+              <span class="store-badge st-${it.store}">${storeLabel(it.store)}</span>
+              <span>${fmtDate(it.date)}</span>
+            </div>
+            <span class="cat-tag">${escHtml(it.cat)}</span>
           </div>
-          <h3 class="card-item-title">${it.desc}</h3>
-          <div class="card-sku">${it.sku ? `SKU ${it.sku}` : 'SKU unavailable'}</div>
+          <h3 class="card-item-title">${escHtml(it.desc)}</h3>
+          <div class="card-sku">${it.sku ? `SKU ${escHtml(it.sku)}` : 'No SKU listed'}</div>
         </div>
         <div class="card-footer">
-          <div class="card-price">${fmtMoney(it.total)}</div>
-          ${it.disc > 0 ? `<div class="card-discount">${fmtMoney(it.disc)} receipt discount</div>` : ''}
-          <div class="card-pay">${it.pay}</div>
-          <button class="card-link" onclick="openModal('${it.rid.replace(/'/g,"\\'")}')">View full receipt &rarr;</button>
+          <div class="price-line">
+            <span class="card-price">${fmtMoney(it.total)}</span>
+            ${origPrice > it.total ? `<span class="price-orig">${fmtMoney(origPrice)}</span>` : ''}
+            ${it.disc > 0 ? `<span class="save-pill">Save ${fmtMoney(it.disc)}</span>` : ''}
+          </div>
+          <div class="card-pay">${escHtml(it.pay)}</div>
+          <button class="card-link" onclick="openModal(decodeURIComponent('${encodeURIComponent(it.rid)}'))">View full receipt &rarr;</button>
         </div>
-      </article>
-    `).join('');
+      </article>`;
+    }).join('');
     document.getElementById('moreItemsBtn').style.display = items.length > itemsLimit ? 'inline-flex' : 'none';
   }
 
@@ -1313,43 +1954,50 @@
     const cat = document.getElementById('catSelect').value;
     const sort = document.getElementById('sortSelect').value;
 
-    let itemTotal = 0;
+    let itemTotal = 0, recSpend = 0, recSav = 0;
     const list = receipts.filter(r => {
       if (curStore !== 'ALL' && r.store !== curStore) return false;
-      if (yr !== 'ALL' && !(r.date||'').startsWith(yr)) return false;
-      if (cat !== 'ALL' && !(r.items||[]).some(i => catItem(i.desc, r.store) === cat)) return false;
-      if (q && !`${r.store} ${storeLabel(r.store)} ${r.date} ${r.orderId} ${r.payment} ${r.location} ${notes[r.id]||''} ${(r.items||[]).map(i=>`${i.desc} ${i.sku||''}`).join(' ')}`.toLowerCase().includes(q)) return false;
+      if (yr !== 'ALL' && !(r.date || '').startsWith(yr)) return false;
+      if (cat !== 'ALL' && !(r.items || []).some(i => catItem(i.desc, r.store) === cat)) return false;
+      if (q && !`${r.store} ${storeLabel(r.store)} ${r.date} ${r.orderId} ${r.payment} ${r.location} ${notes[r.id] || ''} ${(r.items || []).map(i => `${i.desc} ${i.sku || ''}`).join(' ')}`.toLowerCase().includes(q)) return false;
       itemTotal += (r.items || []).length;
+      recSpend += (Number(r.total) || 0);
+      recSav += (Number(r.savings) || 0);
       return true;
     });
 
-    list.sort((a,b) => sort === 'date-desc' ? (b.date||'').localeCompare(a.date||'') : sort === 'date-asc' ? (a.date||'').localeCompare(b.date||'') : sort === 'price-desc' ? b.total - a.total : a.total - b.total);
-    document.getElementById('summaryLine').textContent = `${itemTotal.toLocaleString()} item${itemTotal===1?'':'s'} on ${list.length.toLocaleString()} receipt${list.length===1?'':'s'}`;
+    list.sort((a, b) => sort === 'date-desc' ? (b.date || '').localeCompare(a.date || '') : sort === 'date-asc' ? (a.date || '').localeCompare(b.date || '') : sort === 'price-desc' ? b.total - a.total : a.total - b.total);
+    updateStrip(itemTotal, list.length, recSpend, recSav);
 
     const grid = document.getElementById('receiptsGrid');
     const slice = list.slice(0, receiptsLimit);
     grid.innerHTML = slice.map(r => {
       const its = r.items || [];
-      const prev = its.slice(0, 3).map(i => `<div style="font-size:0.82rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">&bull; ${i.desc}</div>`).join('');
+      const prev = its.slice(0, 3).map(i => `<div style="font-size:0.82rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">&bull; ${escHtml(i.desc)}</div>`).join('');
       return `
-        <article class="card" style="cursor:pointer;" onclick="openModal('${r.id.replace(/'/g,"\\'")}')">
+        <article class="card" style="cursor:pointer;" onclick="openModal(decodeURIComponent('${encodeURIComponent(r.id)}'))">
           <div>
             <div class="card-top-meta">
-              <span class="store-badge st-${r.store}">${storeLabel(r.store)}</span>
-              <span>Purchased &middot; ${fmtDate(r.date)}</span>
+              <div class="meta-left">
+                <span class="store-badge st-${r.store}">${storeLabel(r.store)}</span>
+                <span>${fmtDate(r.date)}</span>
+              </div>
+              <span class="cat-tag">${its.length} item${its.length === 1 ? '' : 's'}</span>
             </div>
-            <h3 class="card-item-title">${r.location || storeLabel(r.store)}</h3>
-            <div class="card-sku">Order # ${r.orderId} &middot; ${its.length} items</div>
-            <div style="margin-bottom:14px;">${prev}${its.length > 3 ? `<div style="font-size:0.8rem;color:var(--accent);font-weight:500;">+ ${its.length - 3} more items</div>` : ''}</div>
+            <h3 class="card-item-title">${escHtml(r.location || storeLabel(r.store))}</h3>
+            <div class="card-sku">Order # ${escHtml(r.orderId)}</div>
+            ${notes[r.id] ? `<div class="note-chip">📝 ${escHtml(notes[r.id])}</div>` : ''}
+            <div style="margin-bottom:14px;">${prev}${its.length > 3 ? `<div style="font-size:0.79rem;color:var(--accent);font-weight:600;margin-top:3px;">+ ${its.length - 3} more items</div>` : ''}</div>
           </div>
           <div class="card-footer">
-            <div class="card-price">${fmtMoney(r.total)}</div>
-            ${r.savings > 0 ? `<div class="card-discount">${fmtMoney(r.savings)} receipt discount</div>` : ''}
-            <div class="card-pay">${r.payment || 'Card'}</div>
+            <div class="price-line">
+              <span class="card-price">${fmtMoney(r.total)}</span>
+              ${r.savings > 0 ? `<span class="save-pill">Saved ${fmtMoney(r.savings)}</span>` : ''}
+            </div>
+            <div class="card-pay">${escHtml(r.payment || 'Card')}</div>
             <span class="card-link">View full receipt &rarr;</span>
           </div>
-        </article>
-      `;
+        </article>`;
     }).join('');
     document.getElementById('moreReceiptsBtn').style.display = list.length > receiptsLimit ? 'inline-flex' : 'none';
   }
@@ -1360,41 +2008,75 @@
     const max = Math.max(...entries.map(e => e[1]), 1);
     el.innerHTML = entries.map(([k, v]) => `
       <div class="bar-row">
-        <div class="bar-head"><span>${k}</span><strong>${fmtMoney(v)}</strong></div>
-        <div class="bar-bg"><div class="bar-fg" style="width:${Math.max(2, Math.round((v/max)*100))}%;"></div></div>
+        <div class="bar-head"><span>${escHtml(k)}</span><strong>${fmtMoney(v)}</strong></div>
+        <div class="bar-bg"><div class="bar-fg" style="width:${Math.max(2, Math.round((v / max) * 100))}%;"></div></div>
       </div>
     `).join('');
   }
 
   function renderSpending() {
-    const spend = receipts.reduce((s,r)=>s+(r.total||0),0);
-    const sav = receipts.reduce((s,r)=>s+(r.savings||0),0);
-    const tax = receipts.reduce((s,r)=>s+(r.tax||0),0);
-    const cnt = receipts.reduce((s,r)=>s+(r.items?r.items.length:0),0);
+    const sy = document.getElementById('spendYearSelect')?.value || 'ALL';
+    const ss = document.getElementById('spendStoreSelect')?.value || 'ALL';
+    const scope = receipts.filter(r => (sy === 'ALL' || (r.date || '').startsWith(sy)) && (ss === 'ALL' || r.store === ss));
+    const lbl = document.getElementById('spendScopeLabel');
+    if (lbl) lbl.textContent = `${sy === 'ALL' ? 'All-time' : sy} · ${ss === 'ALL' ? 'All stores' : storeLabel(ss)}`;
+
+    const spend = scope.reduce((s, r) => s + (r.total || 0), 0);
+    const sav = scope.reduce((s, r) => s + (r.savings || 0), 0);
+    const tax = scope.reduce((s, r) => s + (r.tax || 0), 0);
+    const cnt = scope.reduce((s, r) => s + (r.items ? r.items.length : 0), 0);
     document.getElementById('kpiSpend').textContent = fmtMoney(spend);
-    document.getElementById('kpiRecs').textContent = `${receipts.length.toLocaleString()} receipts`;
+    document.getElementById('kpiRecs').textContent = `${scope.length.toLocaleString()} receipts`;
     document.getElementById('kpiItems').textContent = cnt.toLocaleString();
-    document.getElementById('kpiAvg').textContent = `${fmtMoney(receipts.length ? spend/receipts.length : 0)} avg receipt`;
+    document.getElementById('kpiAvg').textContent = `${fmtMoney(scope.length ? spend / scope.length : 0)} avg receipt`;
     document.getElementById('kpiSav').textContent = fmtMoney(sav);
     document.getElementById('kpiTax').textContent = fmtMoney(tax);
-    document.getElementById('kpiTaxRate').textContent = `${spend > tax ? ((tax/(spend-tax))*100).toFixed(1) : '0.0'}% effective rate`;
+    document.getElementById('kpiTaxRate').textContent = `${spend > tax ? ((tax / (spend - tax)) * 100).toFixed(1) : '0.0'}% effective rate`;
 
     const cats = {}, stores = {}, cards = {}, months = {};
-    for (const r of receipts) {
+    for (const r of scope) {
       const sl = storeLabel(r.store);
-      stores[sl] = (stores[sl]||0) + (r.total||0);
-      cards[r.payment||'Card'] = (cards[r.payment||'Card']||0) + (r.total||0);
-      const ym = (r.date||'2026-01').slice(0,7);
-      months[ym] = (months[ym]||0) + (r.total||0);
-      for (const it of (r.items||[])) {
+      stores[sl] = (stores[sl] || 0) + (r.total || 0);
+      cards[r.payment || 'Card'] = (cards[r.payment || 'Card'] || 0) + (r.total || 0);
+      const ym = (r.date || '2026-01').slice(0, 7);
+      months[ym] = (months[ym] || 0) + (r.total || 0);
+      for (const it of (r.items || [])) {
         const c = catItem(it.desc, r.store);
-        cats[c] = (cats[c]||0) + (it.total||0);
+        cats[c] = (cats[c] || 0) + (it.total || 0);
       }
     }
-    renderBars('catBars', Object.entries(cats).sort((a,b)=>b[1]-a[1]));
-    renderBars('storeBars', Object.entries(stores).sort((a,b)=>b[1]-a[1]));
-    renderBars('cardBars', Object.entries(cards).sort((a,b)=>b[1]-a[1]).slice(0,6));
-    renderBars('monthBars', Object.entries(months).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12));
+    renderBars('catBars', Object.entries(cats).sort((a, b) => b[1] - a[1]));
+    renderBars('storeBars', Object.entries(stores).sort((a, b) => b[1] - a[1]));
+    renderBars('cardBars', Object.entries(cards).sort((a, b) => b[1] - a[1]).slice(0, 6));
+    renderBars('monthBars', Object.entries(months).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12));
+  }
+
+  function renderVaultHealth() {
+    const el = document.getElementById('vaultHealthGrid');
+    if (!receipts.length) {
+      el.innerHTML = '<div style="color:var(--text-muted);font-size:0.86rem;">No receipts cached locally yet.</div>';
+      return;
+    }
+    const map = {};
+    for (const r of receipts) {
+      const s = r.store || 'Other';
+      if (!map[s]) map[s] = { count: 0, items: 0, spend: 0, zeros: 0 };
+      map[s].count++;
+      map[s].items += (r.items || []).length;
+      map[s].spend += (Number(r.total) || 0);
+      if (!r.total || r.total <= 0) map[s].zeros++;
+    }
+    el.innerHTML = Object.entries(map).sort((a, b) => b[1].count - a[1].count).map(([st, d]) => `
+      <div class="vault-card">
+        <div class="vault-card-top">
+          <span class="store-badge st-${st}">${storeLabel(st)}</span>
+          <button class="btn btn-sm" style="color:var(--warn);" onclick="clearSpecificStore('${st}')">Clear</button>
+        </div>
+        <div style="font-size:1.12rem;font-weight:700;">${d.count.toLocaleString()} receipts</div>
+        <div style="font-size:0.79rem;color:var(--text-muted);">${d.items.toLocaleString()} items &middot; ${fmtMoney(d.spend)}</div>
+        ${d.zeros > 0 ? `<div class="vault-warn">⚠ ${d.zeros} showing $0.00</div>` : `<div style="font-size:0.74rem;color:var(--accent);font-weight:600;">✓ All totals populated</div>`}
+      </div>
+    `).join('');
   }
 
   function openModal(id) {
@@ -1407,28 +2089,48 @@
     document.getElementById('mTitle').textContent = `${fmtDate(r.date)} — ${fmtMoney(r.total)}`;
     document.getElementById('mSub').textContent = `${r.location} · Order #${r.orderId} · ${r.payment}`;
     document.getElementById('mNoteInput').value = notes[id] || '';
-    document.getElementById('mItems').innerHTML = (r.items||[]).map(it => {
+    document.getElementById('mItems').innerHTML = (r.items || []).map(it => {
       const cur = catItem(it.desc, r.store);
-      const opts = CATEGORIES.map(c => `<option value="${c}" ${c===cur?'selected':''}>${c}</option>`).join('');
+      const opts = CATEGORIES.map(c => `<option value="${c}" ${c === cur ? 'selected' : ''}>${c}</option>`).join('');
+      const orig = it.discount > 0 ? +(it.total + it.discount).toFixed(2) : 0;
       return `<tr>
-        <td><strong>${it.desc}</strong>${it.sku ? `<div style="font-size:0.75rem;color:var(--text-muted);">SKU ${it.sku}</div>` : ''}</td>
-        <td style="white-space:nowrap;">${it.qtyLabel || 'Qty 1'}</td>
-        <td><strong>${fmtMoney(it.total)}</strong></td>
-        <td><select class="pill-select" onchange="setOverride('${it.desc.replace(/'/g,"\\'")}', this.value)">${opts}</select></td>
+        <td><strong>${escHtml(it.desc)}</strong>${it.sku ? `<div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">SKU ${escHtml(it.sku)}</div>` : ''}</td>
+        <td style="white-space:nowrap;">${escHtml(it.qtyLabel || 'Qty 1')}</td>
+        <td style="text-align:right;white-space:nowrap;">
+          <strong>${fmtMoney(it.total)}</strong>
+          ${orig > it.total ? `<div style="font-size:0.74rem;color:var(--text-muted);text-decoration:line-through;">${fmtMoney(orig)}</div>` : ''}
+          ${it.discount > 0 ? `<div style="font-size:0.74rem;color:var(--accent);font-weight:600;">-${fmtMoney(it.discount)} off</div>` : ''}
+        </td>
+        <td><select class="pill-select" onchange="setOverride(decodeURIComponent('${encodeURIComponent(it.desc)}'), this.value)">${opts}</select></td>
       </tr>`;
     }).join('');
-    document.getElementById('mTotals').innerHTML = `Subtotal: <strong>${fmtMoney(r.subtotal)}</strong> &middot; Savings: <strong style="color:var(--accent);">-${fmtMoney(r.savings)}</strong> &middot; Tax: <strong>${fmtMoney(r.tax)}</strong> &middot; Total: <strong style="font-size:1.05rem;">${fmtMoney(r.total)}</strong>`;
+
+    document.getElementById('mTotals').innerHTML = `
+      <div class="tot-row"><span>Subtotal</span><span>${fmtMoney(r.subtotal)}</span></div>
+      ${r.savings > 0 ? `<div class="tot-row" style="color:var(--accent);font-weight:600;"><span>Savings</span><span>-${fmtMoney(r.savings)}</span></div>` : ''}
+      <div class="tot-row"><span>Tax</span><span>${fmtMoney(r.tax)}</span></div>
+      <div class="tot-row grand"><span>Total</span><span>${fmtMoney(r.total)}</span></div>
+    `;
+
+    const rw = document.getElementById('mRawWrap');
+    if (r.rawText) {
+      rw.style.display = 'block';
+      rw.open = false;
+      document.getElementById('mRawPre').textContent = r.rawText;
+    } else {
+      rw.style.display = 'none';
+    }
     document.getElementById('modalBg').classList.add('open');
   }
 
   function closeModal() { document.getElementById('modalBg').classList.remove('open'); modalId = null; }
-  function setOverride(desc, cat) { overrides[normKey(desc)] = cat; localStorage.setItem(LS_OVR, JSON.stringify(overrides)); refreshAll(); syncMetaCloud(); }
+  function setOverride(desc, cat) { overrides[normKey(desc)] = cat; localStorage.setItem(LS_OVR, JSON.stringify(overrides)); refreshAll(); syncMetaCloud(); showToast(`Category set to ${cat}`); }
   function saveNote() {
     if (!modalId) return;
     const v = document.getElementById('mNoteInput').value.trim();
     if (v) notes[modalId] = v; else delete notes[modalId];
     localStorage.setItem(LS_NOTE, JSON.stringify(notes));
-    renderActiveView(); syncMetaCloud();
+    renderActiveView(); syncMetaCloud(); showToast(v ? 'Receipt note saved' : 'Receipt note cleared');
   }
 
   function clearSearch() {
@@ -1442,25 +2144,25 @@
     const f = e.target.files[0]; if (!f) return;
     const lines = (await f.text()).split(/\r?\n/).filter(l => l.trim());
     if (lines.length < 2) return;
-    const parseLine = l => { const a=[]; let c='', q=false; for (const ch of l) { if (ch==='"') q=!q; else if (ch===','&&!q){a.push(c.trim());c='';} else c+=ch; } a.push(c.trim()); return a; };
+    const parseLine = l => { const a = []; let c = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { a.push(c.trim()); c = ''; } else c += ch; } a.push(c.trim()); return a; };
     const hdr = parseLine(lines[0]).map(h => h.toLowerCase());
-    const di = hdr.findIndex(h => h.includes('date')), si = hdr.findIndex(h => h.includes('desc')||h.includes('merchant')), ai = hdr.findIndex(h => h.includes('amount')||h.includes('debit'));
+    const di = hdr.findIndex(h => h.includes('date')), si = hdr.findIndex(h => h.includes('desc') || h.includes('merchant')), ai = hdr.findIndex(h => h.includes('amount') || h.includes('debit'));
     let ok = 0, miss = 0, html = '';
     for (let i = 1; i < lines.length; i++) {
       const cols = parseLine(lines[i]);
-      const dRaw = cols[di>=0?di:0] || '';
+      const dRaw = cols[di >= 0 ? di : 0] || '';
       const m = dRaw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
-      const dt = m ? `${m[3].length===2?'20'+m[3]:m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}` : dRaw;
-      const amt = Math.abs(parseFloat((cols[ai>=0?ai:2]||'0').replace(/[$,]/g,'')));
+      const dt = m ? `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : dRaw;
+      const amt = Math.abs(parseFloat((cols[ai >= 0 ? ai : 2] || '0').replace(/[$,]/g, '')));
       if (!amt || isNaN(amt)) continue;
-      const match = receipts.find(r => Math.abs((r.total||0)-amt) <= 0.05 && Math.abs(Date.parse(r.date)-Date.parse(dt))/86400000 <= 4);
+      const match = receipts.find(r => Math.abs((r.total || 0) - amt) <= 0.05 && Math.abs(Date.parse(r.date) - Date.parse(dt)) / 86400000 <= 4);
       if (match) ok++; else miss++;
       html += `<tr>
         <td>${match ? '<span class="store-badge st-Costco">Matched</span>' : '<span class="store-badge st-Amazon">Missing</span>'}</td>
         <td style="white-space:nowrap;">${fmtDate(dt)}</td>
-        <td>${cols[si>=0?si:1]||''}</td>
+        <td>${escHtml(cols[si >= 0 ? si : 1] || '')}</td>
         <td><strong>${fmtMoney(amt)}</strong></td>
-        <td>${match ? `<a href="#" style="color:var(--hero-bg);font-weight:600;" onclick="openModal('${match.id.replace(/'/g,"\\'")}');return false;">${storeLabel(match.store)} &middot; ${fmtDate(match.date)}</a>` : '<span style="color:var(--text-muted);">No matching receipt</span>'}</td>
+        <td>${match ? `<a href="#" style="color:var(--accent);font-weight:600;" onclick="openModal(decodeURIComponent('${encodeURIComponent(match.id)}'));return false;">${storeLabel(match.store)} &middot; ${fmtDate(match.date)}</a>` : '<span style="color:var(--text-muted);">No matching receipt</span>'}</td>
       </tr>`;
     }
     document.getElementById('matchWrap').style.display = 'block';
@@ -1471,34 +2173,71 @@
   });
 
   function exportJSON() {
+    const lean = receipts.map(({ rawText, ...rest }) => rest);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify({ receipts, overrides, notes }, null, 2)], { type: 'application/json' }));
-    a.download = `receipt-tracker-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ receipts: lean, overrides, notes }, null, 2)], { type: 'application/json' }));
+    a.download = `receipt-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
   }
 
   document.getElementById('jsonInput').addEventListener('change', async e => {
-    const f = e.target.files[0]; if (!f) return;
-    const d = JSON.parse(await f.text());
-    if (Array.isArray(d.receipts)) { await dbPutMany(d.receipts); receipts = await dbGetAll(); }
-    if (d.overrides) { overrides = { ...overrides, ...d.overrides }; localStorage.setItem(LS_OVR, JSON.stringify(overrides)); }
-    if (d.notes) { notes = { ...notes, ...d.notes }; localStorage.setItem(LS_NOTE, JSON.stringify(notes)); }
-    refreshAll();
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (Array.isArray(d.receipts)) { await dbPutMany(d.receipts); receipts = await dbGetAll(); }
+      if (d.overrides) { overrides = { ...overrides, ...d.overrides }; localStorage.setItem(LS_OVR, JSON.stringify(overrides)); }
+      if (d.notes) { notes = { ...notes, ...d.notes }; localStorage.setItem(LS_NOTE, JSON.stringify(notes)); }
+      refreshAll();
+      showToast(`Imported ${(d.receipts || []).length.toLocaleString()} receipts from JSON`);
+    } catch (err) {
+      showToast('Invalid JSON backup file');
+    }
   });
 
+  async function clearSpecificStore(st) {
+    if (!confirm(`Remove all ${storeLabel(st)} receipts from local cache?`)) return;
+    const keep = receipts.filter(r => r.store !== st);
+    await dbClear();
+    if (keep.length) await dbPutMany(keep);
+    receipts = await dbGetAll();
+    refreshAll();
+  }
+
+  async function reparseCached() {
+    const withText = receipts.filter(r => r.rawText);
+    if (!withText.length) {
+      return showToast('Clear All Cache once & re-import in v4.2 to cache raw text.');
+    }
+    const updated = receipts.map(r => r.rawText ? parseReceipt(r.filename || r.id, r.rawText) : r);
+    await dbPutMany(updated);
+    receipts = await dbGetAll();
+    refreshAll();
+    showToast(`Re-parsed ${withText.length.toLocaleString()} cached receipts!`);
+  }
+
   async function clearLocalDB() {
-    if (!confirm('Clear local receipt cache?')) return;
+    if (!confirm('Clear ALL local receipts from cache? (Firebase config, notes, and category overrides stay intact.)')) return;
     await dbClear(); receipts = []; refreshAll();
   }
 
-  function refreshAll() { buildPills(); fillDropdowns(); renderActiveView(); }
+  function refreshAll() { buildPills(); fillDropdowns(); renderActiveView(); if (curView !== 'import') renderVaultHealth(); }
 
+  let searchTimer = null;
   document.getElementById('searchInput').addEventListener('input', e => {
     document.getElementById('clearBtn').classList.toggle('show', e.target.value.length > 0);
-    resetLimitsAndRender();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(resetLimitsAndRender, 120);
   });
-  document.getElementById('folderInput').addEventListener('change', e => handleFiles(e.target.files));
-  document.getElementById('filesInput').addEventListener('change', e => handleFiles(e.target.files));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modalId) closeModal();
+    else if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      const si = document.getElementById('searchInput');
+      si.focus(); si.select();
+    }
+  });
+  document.getElementById('folderInput').addEventListener('change', e => { const files = Array.from(e.target.files); e.target.value = ''; handleFiles(files); });
+  document.getElementById('filesInput').addEventListener('change', e => { const files = Array.from(e.target.files); e.target.value = ''; handleFiles(files); });
 
   (async function boot() {
     document.getElementById('monthDisplay').textContent = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -1506,7 +2245,7 @@
     receipts = await dbGetAll();
     refreshAll();
     initFirebase();
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=4.2').then(reg => reg.update()).catch(() => {});
   })();
   </script>
 </body>
