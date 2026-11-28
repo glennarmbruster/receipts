@@ -721,7 +721,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>
           </div>
           <span>Receipt Tracker</span>
-          <span class="ver-pill">v4.5</span>
+          <span class="ver-pill">v4.7</span>
         </div>
         <div class="hero-right">
           <span id="monthDisplay">November 2026</span>
@@ -1054,11 +1054,11 @@
     if (/chicken|wing|beef|turkey|shrimp|salmon|crab|lobster|cod|fillet|scallop|pork|ham|brisket|bacon|sausage|steak|tilapia|meatball|jerky|cheese|milk|cream|egg|potato|fries|tomato|mushroom|spinach|broccoli|orange|grape|banana|blueberr|pomegranate|bread|tortilla|buns|pasta|ravioli|tortellini|soup|salsa|queso|hummus|guacamole|olive oil|olive|pickle|ketchup|hot sauce|sauce|seasoning|tequila lime|rub|marinade|coffee|espresso|goldespresso|k cup|tea|bigelow|popcorn|chips|cracker|goldfish|pretzel|candy|chocolate|pizza|egg roll|sushi|salad|maple syrup|butter|unslt butter|yogurt|granola|protein|almond|pistachio|peanut butter|anthm|lav gran|branch s can|pastry|crisp bar|baking soda/.test(k)) return 'Groceries & Meat';
     if (/soda|coca cola|coke|pepsi|dr pepper|sprite|zevia|gatorade|lemonade|sunnyd|water|wine|hard lemonade|drink/.test(k)) return 'Dining & Beverages';
     if (/charmin|bounty|paper towel|toilet paper|tissue|trash bag|clean up bag|chinet|paper plate|paper bowl|cutlery|t spoon|spoon|swiffer|easyoff|cleartouch|cascshnboost|oxipods|dawn|tide|detergent|airwick|freshener|storage container|hefty|hanger|mop|bissell|vacuum|rug|towel|shower|quilt|blanket|salt pepper|grinder|chefsapron|apron|sideboard|buffet|furniture/.test(k)) return 'Household & Paper';
-    if (/fire tv|alexa|ninja crispi|usb|hdmi|cable|charger|monitor|light bar|extension cord|outlet|thermometer|bluetooth|microwave|gaming chair|turbotax|battery|camera|router|sd card/.test(k)) return 'Electronics & Tech';
+    if (/fire tv|alexa|ninja crispi|usb|hdmi|cable|charger|monitor|light bar|extension cord|outlet|thermometer|bluetooth|microwave|gaming chair|turbotax|battery|camera|router|sd card|icloud|apple one|shield tv|fubotv|anker/.test(k)) return 'Electronics & Tech';
     if (/glue gun|glue stick|paint set|cricut|filament|sublimation|vinyl|craft|ribbon/.test(k)) return 'Crafting & Maker';
     if (/hedge trimmer|trimmer|duct tape|weed|grass killer|ortho|lumber|drill|saw|wrench|screw|bolt|paint|primer|faucet|valve|pipe|filter|mulch|fertilizer/.test(k)) return 'Home Improvement';
     if (/shirt|tee|jersey|jacket|pant|cargo|shorts|swim trunk|sweater|shoes|skechers|slip on|sock|hat|sunglass|glasses|wayfarer|fitsover/.test(k)) return 'Clothing & Apparel';
-    if (/pharmacy|prescription|tampon|tampax|pad|always|liner|acetaminophen|ibuprofen|toothbrush|toothpaste|crest|colgate|pantene|olay|shampoo|conditioner|dove|body wash|everyman jack|razor|lotion|vitamin|medicine|bath body/.test(k)) return 'Health & Personal Care';
+    if (/pharmacy|prescription|co pay|copay|utmb|tampon|tampax|pad|always|liner|acetaminophen|ibuprofen|toothbrush|toothpaste|crest|colgate|pantene|olay|shampoo|conditioner|dove|body wash|everyman jack|razor|lotion|vitamin|medicine|bath body/.test(k)) return 'Health & Personal Care';
     if (store === 'HomeDepot' || store === 'Lowes') return 'Home Improvement';
     return 'Other';
   }
@@ -1106,7 +1106,7 @@
     return lines;
   }
 
-  /* ==================== STORE PARSERS (v4.5) ==================== */
+  /* ==================== STORE PARSERS (v4.7) ==================== */
 
   function parseSams(fn, txt) {
     const date = parseDate(fn, txt);
@@ -1701,13 +1701,13 @@
 
     // Derive a clean merchant name for "Other" receipts from PDF header or filename
     const cleanFn = fn.replace(/\.pdf$/i, '').replace(/^20\d{2}-\d{2}-\d{2}[-\s]*/i, '').replace(/\s*\(\d+\)$/, '').trim();
-    let location = store === 'Other' ? (cleanFn.replace(/\s+(?:Online|In-store).*$/i, '').trim() || 'Other') : storeLabel(store);
+    let location = store === 'Other' ? (cleanFn.replace(/\s+(?:Online|In-store|Subscription|Service|Bill payment).*$/i, '').trim() || 'Other') : storeLabel(store);
     if (store === 'Other' && lines.length) {
       const hdrM = lines[0].match(/^([A-Za-z0-9 &'.-]+?)\s+(?:Receipt|Order Receipt|Invoice)$/i);
       if (hdrM) location = hdrM[1].trim();
     }
 
-    const orderId = (txt.match(/(?:Order \/ Receipt #|Order #|Receipt #|Transaction #)\s*:?\s*([A-Z0-9._-]+)/i) || [])[1] || fn.replace(/\.pdf$/i, '');
+    const orderId = (txt.match(/(?:Order \/ Receipt #|Order #|Receipt #|Transaction #)\s*:?\s*([A-Z0-9._ -]+?)(?:\n|$)/i) || [])[1]?.trim() || fn.replace(/\.pdf$/i, '');
 
     // Prefer the LAST grand/final TOTAL match (handles "Total $3.19 ... Reward credit -$1.00 ... TOTAL $2.19")
     const totMatches = [...txt.matchAll(/(?:TOTAL BILLED|Grand Total|Order Total|Amount Charged|Amount Paid|(?:^|\n)\s*TOTAL)\s*[:|]?\s*\$?([\d,]+\.\d{2})/gim)];
@@ -1733,21 +1733,78 @@
     let svM;
     while ((svM = savRe.exec(txt)) !== null) savings += parseFloat(svM[1].replace(/,/g, ''));
 
-    const l4 = (txt.match(/(?:Visa|Mastercard|Amex|Discover|Card|ending in|\*{4})\s*(?:ending\s*(?:in\s*)?)?(\d{4})\b/i) || [])[1];
-    const hasBal = /Google Play balance|Gift Card|Store Credit/i.test(txt);
-    const payment = l4 ? (hasBal ? `Card ending in ${l4} + Credit` : `Card ending in ${l4}`) : (hasBal ? 'Account Credit' : 'Card');
+    // Prefer explicit "Payment method ..." line so "Account ending 3101" isn't confused with a credit card
+    const payLine = (txt.match(/^Payment method\s+(.+)$/im) || [])[1] || txt;
+    const l4 = (payLine.match(/(?:Visa|Mastercard|Amex|Discover|Card|ending in|\*{4})\s*(?:ending\s*(?:in\s*)?)?(\d{4})\b/i) || [])[1];
+    const hasAppleCard = /Apple Card/i.test(payLine);
+    const hasBal = /Google Play balance|Gift Card|Store Credit/i.test(payLine);
+    const payment = l4
+      ? (hasBal ? `Card ending in ${l4} + Credit` : `Card ending in ${l4}`)
+      : hasAppleCard ? 'Apple Card'
+      : hasBal ? 'Account Credit'
+      : 'Card';
 
     const items = [];
-    for (const line of lines) {
-      if (/subtotal|tax|total|change|approved|visa|mastercard|amex|discover|payment|balance|savings|reward credit|original price|regular price|item net|delivery|copy of the receipt/i.test(line)) continue;
-      const m = line.match(/^(.{3,75}?)\s+(?:\d+\s+)?\$([\d,]+\.\d{2})$/);
-      if (m) {
-        const p = parseFloat(m[2].replace(/,/g, ''));
-        if (p > 0 && (!total || p <= total + savings + 0.05)) {
-          items.push({ desc: m[1].trim(), sku: '', qtyLabel: 'Qty 1', unitPrice: p, total: p, discount: 0, category: catItem(m[1], store) });
+    // 1) Standardized email-receipt table: "Item Qty x Unit Amount" ... up to Subtotal/Tax/TOTAL
+    const tblHdr = lines.findIndex(l => /^Item\s+Qty\b.*Amount$/i.test(l));
+    if (tblHdr >= 0) {
+      let tblEnd = lines.findIndex((l, idx) => idx > tblHdr && /^(?:Subtotal|Sales Tax|Tax|Total|TOTAL|Payment method|Copy of the receipt)\b/i.test(l));
+      if (tblEnd < 0) tblEnd = lines.length;
+      const sec = lines.slice(tblHdr + 1, tblEnd);
+      let buf = [];
+      for (const l of sec) {
+        // Standalone price or "1 $199.99" / "2 x $9.99 $19.98" under a title line
+        const soloPrice = l.match(/^(?:(\d+)(?:\s*x\s*\$[\d,.]+)?\s+)?\$([\d,]+\.\d{2})$/i);
+        if (soloPrice && buf.length) {
+          const rawDesc = buf.join(' ').trim();
+          const sku = (rawDesc.match(/\bSKU\s*#?\s*([A-Z0-9-]{4,12})/i) || [])[1] || '';
+          const desc = rawDesc.replace(/\bSKU\s*#?\s*[A-Z0-9-]{4,12}/i, '').trim();
+          const qty = soloPrice[1] ? `Qty ${soloPrice[1]}` : 'Qty 1';
+          const p = parseFloat(soloPrice[2].replace(/,/g, ''));
+          items.push({ desc: desc || rawDesc, sku, qtyLabel: qty, unitPrice: p, total: p, discount: 0, category: catItem(desc || rawDesc, store) });
+          buf = [];
+          continue;
+        }
+        // Single-line row: "Co-pay payment $25.00" or "Break Piggy (Egg, Inc.) 1 $4.99"
+        const inlineRow = l.match(/^(.{3,95}?)\s+(?:(\d+)\s+)?\$([\d,]+\.\d{2})$/);
+        if (inlineRow) {
+          const rawDesc = (buf.length ? buf.join(' ') + ' ' : '') + inlineRow[1].trim();
+          const sku = (rawDesc.match(/\bSKU\s*#?\s*([A-Z0-9-]{4,12})/i) || [])[1] || '';
+          const desc = rawDesc.replace(/\bSKU\s*#?\s*[A-Z0-9-]{4,12}/i, '').trim();
+          const qty = inlineRow[2] ? `Qty ${inlineRow[2]}` : 'Qty 1';
+          const p = parseFloat(inlineRow[3].replace(/,/g, ''));
+          items.push({ desc: desc || rawDesc, sku, qtyLabel: qty, unitPrice: p, total: p, discount: 0, category: catItem(desc || rawDesc, store) });
+          buf = [];
+          continue;
+        }
+        // Quantity-only line with no item price (e.g., Best Buy order confirmation "Igloo ... SKU 5041656\n1\nTOTAL $292.25")
+        if (/^\d+$/.test(l) && buf.length && total > 0 && sec.length <= 3) {
+          const rawDesc = buf.join(' ').trim();
+          const sku = (rawDesc.match(/\bSKU\s*#?\s*([A-Z0-9-]{4,12})/i) || [])[1] || '';
+          const desc = rawDesc.replace(/\bSKU\s*#?\s*[A-Z0-9-]{4,12}/i, '').trim();
+          const amt = subtotal > 0 ? subtotal : +(total - tax).toFixed(2);
+          items.push({ desc: desc || rawDesc, sku, qtyLabel: `Qty ${l}`, unitPrice: amt, total: amt, discount: 0, category: catItem(desc || rawDesc, store) });
+          buf = [];
+          continue;
+        }
+        buf.push(l);
+      }
+    }
+
+    // 2) Fallback line-by-line scan for non-standard PDFs
+    if (!items.length) {
+      for (const line of lines) {
+        if (/subtotal|tax|total|change|approved|visa|mastercard|amex|discover|payment|balance|savings|reward credit|original price|regular price|item net|delivery|copy of the receipt/i.test(line)) continue;
+        const m = line.match(/^(.{3,75}?)\s+(?:\d+\s+)?\$([\d,]+\.\d{2})$/);
+        if (m) {
+          const p = parseFloat(m[2].replace(/,/g, ''));
+          if (p > 0 && (!total || p <= total + savings + 0.05)) {
+            items.push({ desc: m[1].trim(), sku: '', qtyLabel: 'Qty 1', unitPrice: p, total: p, discount: 0, category: catItem(m[1], store) });
+          }
         }
       }
     }
+
     if (!total && items.length) {
       subtotal = +items.reduce((s, i) => s + i.total, 0).toFixed(2);
       total = +(subtotal + tax - savings).toFixed(2);
@@ -1760,6 +1817,7 @@
   }
 
   function parseReceipt(fn, txt) {
+    txt = (txt || '').replace(/[ \t\u00A0]+/g, ' ');
     const st = detectStore(fn, txt);
     if (st === 'Sams') return parseSams(fn, txt);
     if (st === 'Costco') return parseCostco(fn, txt);
@@ -1788,11 +1846,11 @@
         let lastY = null, lines = [], cur = [];
         for (const it of content.items) {
           const y = Math.round(it.transform[5]);
-          if (lastY !== null && Math.abs(y - lastY) > 2) { lines.push(cur.join(' ')); cur = []; }
+          if (lastY !== null && Math.abs(y - lastY) > 2) { lines.push(cur.join(' ').replace(/[ \t]+/g, ' ').trim()); cur = []; }
           cur.push(it.str); lastY = y;
-          if (it.hasEOL) { lines.push(cur.join(' ')); cur = []; lastY = null; }
+          if (it.hasEOL) { lines.push(cur.join(' ').replace(/[ \t]+/g, ' ').trim()); cur = []; lastY = null; }
         }
-        if (cur.length) lines.push(cur.join(' '));
+        if (cur.length) lines.push(cur.join(' ').replace(/[ \t]+/g, ' ').trim());
         out += lines.join('\n') + '\n';
         if (page.cleanup) page.cleanup();
       }
@@ -2384,7 +2442,7 @@
   async function reparseCached() {
     const withText = receipts.filter(r => r.rawText);
     if (!withText.length) {
-      return showToast('Clear All Cache once & re-import in v4.5 to cache raw text.');
+      return showToast('Clear All Cache once & re-import in v4.7 to cache raw text.');
     }
     const updated = receipts.map(r => r.rawText ? parseReceipt(r.filename || r.id, r.rawText) : r);
     await dbPutMany(updated);
@@ -2423,7 +2481,7 @@
     receipts = await dbGetAll();
     refreshAll();
     initFirebase();
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=4.5').then(reg => reg.update()).catch(() => {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js?v=4.7').then(reg => reg.update()).catch(() => {});
   })();
   </script>
 </body>
