@@ -1031,20 +1031,39 @@
   }
 
   async function extractPdf(file) {
-    const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
-    let out = '';
-    for (let p = 1; p <= pdf.numPages; p++) {
-      const content = await (await pdf.getPage(p)).getTextContent();
-      let lastY = null, lines = [], cur = [];
-      for (const it of content.items) {
-        const y = Math.round(it.transform[5]);
-        if (lastY !== null && Math.abs(y - lastY) > 4) { lines.push(cur.join(' ')); cur = []; }
-        cur.push(it.str); lastY = y;
+    let buf = await file.arrayBuffer();
+    const loadingTask = pdfjsLib.getDocument({
+      data: buf,
+      disableFontFace: true,
+      isEvalSupported: false,
+      stopAtErrors: true
+    });
+    let pdf = null;
+    try {
+      pdf = await loadingTask.promise;
+      let out = '';
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        let lastY = null, lines = [], cur = [];
+        for (const it of content.items) {
+          const y = Math.round(it.transform[5]);
+          if (lastY !== null && Math.abs(y - lastY) > 4) { lines.push(cur.join(' ')); cur = []; }
+          cur.push(it.str); lastY = y;
+        }
+        if (cur.length) lines.push(cur.join(' '));
+        out += lines.join('\n') + '\n';
+        if (page.cleanup) page.cleanup();
       }
-      if (cur.length) lines.push(cur.join(' '));
-      out += lines.join('\n') + '\n';
+      return out;
+    } finally {
+      if (pdf) {
+        try { await pdf.cleanup(); } catch (_) {}
+        try { await pdf.destroy(); } catch (_) {}
+      }
+      try { await loadingTask.destroy(); } catch (_) {}
+      buf = null;
     }
-    return out;
   }
 
   async function handleFiles(fileList) {
@@ -1070,7 +1089,12 @@
         if (fps.has(fp)) { skipped++; continue; }
         fps.add(fp); batch.push(rec); added++;
       } catch (e) { console.error(f.name, e); }
-      if (batch.length >= 100) await dbPutMany(batch.splice(0, batch.length));
+      if (batch.length >= 40) {
+        await dbPutMany(batch.splice(0, batch.length));
+        await new Promise(r => setTimeout(r, 25));
+      } else if (i % 10 === 0) {
+        await new Promise(r => setTimeout(r, 0));
+      }
     }
     if (batch.length) await dbPutMany(batch);
     receipts = await dbGetAll();
